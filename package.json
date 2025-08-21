@@ -1,0 +1,23 @@
+{
+  "name": "naiv-core",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "build": "rm -rf build && tsc",
+    "compile-enum": "nearleyc ./lexpar/grammar/enum/enum.ne -o ./lexpar/grammar/enum/enum.js",
+    "copy-grammar-enum": "mv ./lexpar/grammar/enum/enum.js ./build/lexpar/grammar/enum",
+    "test-enum": "npm run compile-enum && npm run build && npm run copy-grammar-enum && node build/lexpar/grammar/enum/test-enum.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@types/nearley": "^2.11.5",
+    "@types/node": "^24.3.0",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "nearley": "^2.20.1"
+  }
+}

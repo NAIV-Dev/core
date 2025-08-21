@@ -1,0 +1,10 @@
+table User {
+  id bigint pk inc notnull
+  fullname varchar(500) notnull
+  address text
+  email varchar(200) unique notnull
+  password varchar(200) notnull
+  type enum.UserType default=VIP
+  level varchar(100) default="beginner"
+  created_at timestamp default="NOW()"
+}
