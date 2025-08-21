@@ -4,9 +4,14 @@
   "main": "index.js",
   "scripts": {
     "build": "rm -rf build && tsc",
+    
     "compile-enum": "nearleyc ./lexpar/grammar/enum/enum.ne -o ./lexpar/grammar/enum/enum.js",
     "copy-grammar-enum": "mv ./lexpar/grammar/enum/enum.js ./build/lexpar/grammar/enum",
-    "test-enum": "npm run compile-enum && npm run build && npm run copy-grammar-enum && node build/lexpar/grammar/enum/test-enum.js"
+    "test-enum": "npm run compile-enum && npm run build && npm run copy-grammar-enum && node build/lexpar/grammar/enum/test-enum.js",
+
+    "compile-table": "nearleyc ./lexpar/grammar/table/table.ne -o ./lexpar/grammar/table/table.js",
+    "copy-grammar-table": "mv ./lexpar/grammar/table/table.js ./build/lexpar/grammar/table",
+    "test-table": "npm run compile-table && npm run build && npm run copy-grammar-table && node build/lexpar/grammar/table/test-table.js"
   },
   "keywords": [],
   "author": "",

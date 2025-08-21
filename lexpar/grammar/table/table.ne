@@ -5,4 +5,4 @@
 
 @lexer lexer
 
-table -> "table"
+table -> "table" %whitespace %variable %whitespace:* %lbrack
