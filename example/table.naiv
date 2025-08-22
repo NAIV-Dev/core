@@ -1,3 +1,4 @@
+
 table User {
   id bigint pk inc notnull
   fullname varchar(500) notnull

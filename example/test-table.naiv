@@ -1,0 +1,5 @@
+table User {
+  id bigint pk inc
+  fullname varchar(500) default=""
+  address text
+}
