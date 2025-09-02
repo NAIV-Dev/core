@@ -1,0 +1,9 @@
+
+
+schema ProductPayload {
+  name string required
+  list_variant array {
+    label string required
+    price number required
+  }
+}

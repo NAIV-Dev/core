@@ -3,7 +3,6 @@ module.exports = {
   number               : /\-?[0-9]+/,
   double_quoted_string : /"(?:\\["\\]|[^\n"\\])*"/,
   single_quoted_string : /'(?:\\['\\]|[^\n'\\])*'/,
-  enum                 : 'enum',
   variable             : /[A-Za-z\_][\w\-]*/,
   lparen               : '(',
   rparen               : ')',
