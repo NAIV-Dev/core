@@ -14,6 +14,7 @@ function main(filename: string) {
   parser.feed(code);
 
   if (parser.results.length > 1) {
+    console.log("parser error", parser.results.length)
     throw new Error(`Syntax ambiguity`);
   }
 

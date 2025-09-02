@@ -1,9 +1,11 @@
-
-
 schema ProductPayload {
   name string required
   list_variant array {
     label string required
-    price number required
-  }
+    tes array number required
+    testes {
+      label string required
+      testestes array number required
+    }
+  } required
 }
