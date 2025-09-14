@@ -14,5 +14,19 @@ table Product {
 }
 
 schema ZZZ {
-  
+  name string required
+  data number
+  list_foo array string required
+  mat array array number
+  foo schema.Foo required
+  list_user array table.User
+
+  zzz array array array {
+    label string required
+    price number required
+    yyy {
+      label string required
+      price number required
+    } required
+  } required
 }
