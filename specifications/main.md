@@ -1,6 +1,8 @@
 # NAIV Language Specification
 
-## Enum
+## Phase 1
+
+### Enum
 
 ```
 enum UserType {
@@ -74,6 +76,7 @@ schema ProductPayload {
 
 ```
 api post /login {
+  alias loginAPI
   description login with email and password
   body {
     email string required
@@ -119,5 +122,81 @@ flow LoginPage {
       goto 1
     }
   }
+}
+```
+
+## Phase 2
+
+### Cron Job
+
+```
+cron [5 4 * * *] generate summary data {
+  generate summary data for executive dashboard
+}
+```
+
+### Trigger (insert/update/delete)
+
+```
+trigger on insert table User {
+  initialize empty summary data for newly created User
+}
+trigger on call api post /checkout {
+  add analytics data for product checkout
+}
+trigger on insert any table {
+  add log insert table row
+}
+trigger on call any api {
+  add log api
+}
+```
+
+### Blueprint
+
+```
+blueprint Accounting Module {
+  implement connector blueprint POS Mini Conx
+  use connector blueprint Executive Dashboard
+  implement connector blueprint https://naiv.dev/connectors/POS+Mini+Conx.naiv
+  use connector blueprint https://naiv.dev/connectors/Executive+Dashboard.naiv
+
+  table User {
+    id bigint pk inc notnull
+    fullname varchar(500) notnull
+    address text
+    email varchar(200) unique notnull
+    password varchar(200) notnull
+    type enum.UserType default=VIP
+    level varchar(100) default="beginner"
+    created_at timestamp default="NOW()"
+  }
+  api post /login {
+    alias loginAPI
+    description login with email and password
+    body {
+      email string required
+      password string required
+    }
+    return schema.LoginResponse required
+  }
+  schema LoginResponse {
+    user table.User required
+    token string required
+  }
+  cron [5 4 * * *] generate summary data {
+    generate summary data for executive dashboard
+  }
+  trigger on insert table User {
+    initialize empty summary data for newly created User
+  }
+}
+
+blueprint POS Mini Conx {
+  // ...
+}
+
+blueprint Executive Dashboard {
+  // ...
 }
 ```
