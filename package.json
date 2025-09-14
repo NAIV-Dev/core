@@ -4,20 +4,15 @@
   "main": "index.js",
   "scripts": {
     "build": "rm -rf build && tsc",
-    
     "compile-enum": "nearleyc ./lexpar/grammar/enum/enum.ne -o ./lexpar/grammar/enum/enum.js",
     "copy-grammar-enum": "mv ./lexpar/grammar/enum/enum.js ./build/lexpar/grammar/enum",
     "test-enum": "npm run compile-enum && npm run build && npm run copy-grammar-enum && node build/lexpar/grammar/enum/test-enum.js",
-
     "compile-table": "nearleyc ./lexpar/grammar/table/table.ne -o ./lexpar/grammar/table/table.js",
     "copy-grammar-table": "mv ./lexpar/grammar/table/table.js ./build/lexpar/grammar/table",
     "test-table": "npm run compile-table && npm run build && npm run copy-grammar-table && node build/lexpar/grammar/table/test-table.js",
-
     "compile-schema": "nearleyc ./lexpar/grammar/schema/schema.ne -o ./lexpar/grammar/schema/schema.js",
     "copy-grammar-schema": "mv ./lexpar/grammar/schema/schema.js ./build/lexpar/grammar/schema",
     "test-schema": "npm run compile-schema && npm run build && npm run copy-grammar-schema && node build/lexpar/grammar/schema/test-schema.js"
-
-    
   },
   "keywords": [],
   "author": "",
@@ -29,6 +24,7 @@
     "typescript": "^5.8.3"
   },
   "dependencies": {
+    "@types/moo": "^0.5.10",
     "nearley": "^2.20.1"
   }
 }

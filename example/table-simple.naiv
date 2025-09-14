@@ -1,0 +1,18 @@
+enum UserType {
+  Regular
+  VIP 
+  VVIP
+}
+
+table Product {
+  id bigint
+  _1name varchar(500)
+  price decimal(15, 2)
+  user_id User.id
+  created_at timestamp notnull default="NOW()"
+  type enum.UserType pk inc
+}
+
+schema ZZZ {
+  
+}

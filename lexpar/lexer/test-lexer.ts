@@ -1,30 +1,22 @@
 import path from "path";
 import fs from 'fs';
 import { cwd } from "process";
+import { Lexer, Token } from "moo";
 
 const moo = require('./moo');
 const tokenizer = require('./lexer');
-
-interface Token {
-  type: string
-  value: string
-  text: string
-  offset: number
-  lineBreaks: number
-  line: number
-  col: number
-}
 
 function main(filename: string) {
   if (!fs.existsSync(filename)) {
     throw new Error(`file ${filename} doesnt exist`);
   }
   const code = fs.readFileSync(filename, 'utf-8');
-  let lexer = moo.compile(tokenizer);
+  let lexer: Lexer = moo.compile(tokenizer);
   lexer.reset(code);
-  let l: Token;
+  let l: Token | undefined;
+  let i = 0;
   while (l = lexer.next()) {
-    console.log(`${l.line},${l.col}: [${l.type}]`, l.value);
+    console.log(`${i} --${l.line},${l.col}: [${l.type}]`, l.value);
   }
   console.log('------- finish --------');
 }

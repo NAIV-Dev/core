@@ -135,7 +135,7 @@ cron [5 4 * * *] generate summary data {
 }
 ```
 
-### Trigger (insert/update/delete)
+### Trigger (insert/update/delete on table, call on api)
 
 ```
 trigger on insert table User {
