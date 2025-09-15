@@ -7,7 +7,12 @@ export interface NVSchemaItem {
   type: NVSchemaItemType
 }
 
-export function parse_schema_item(tokenizer: Tokenizer, latest_token: Token): NVSchemaItem {
+export interface ParseSchemaItemConfiguration {
+  // only parse native type and throws error when inline schema found
+  error_on_inline_schema?: boolean
+}
+
+export function parse_schema_item(tokenizer: Tokenizer, latest_token: Token, config?: ParseSchemaItemConfiguration): NVSchemaItem {
   let l: Token | undefined = latest_token;
 
   const key: string = tokenizer.next()!.value;
@@ -42,6 +47,9 @@ export function parse_schema_item(tokenizer: Tokenizer, latest_token: Token): NV
       continue;
     }
     if (l.type === 'lbrack') {
+      if (config?.error_on_inline_schema) {
+        throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
+      }
       type = parse_schema_item_type_inline_schema(tokenizer, l);
       if (array_dimension > 0) {
         type.array_dimension = array_dimension;

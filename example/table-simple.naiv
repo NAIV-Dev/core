@@ -27,6 +27,36 @@ schema ZZZ {
     yyy {
       label string required
       price number required
-    } required
+    }
   } required
+}
+
+api post /data/page/:user_id {
+  alias getDataPage
+  description this is a description for api /data/:id
+  description anothen description like schema { data: string }
+  path {
+    url string required
+    page number
+  }
+  headers {
+    authorization string required
+  }
+  query {
+    url string required
+    page number
+  }
+  body {
+    name string required
+    blue schema.ZZZ
+    zzz array array array {
+      label string required
+      price number required
+      yyy {
+        label string required
+        price number required
+      }
+    } required
+  }
+  return schema.LoginResponse required
 }

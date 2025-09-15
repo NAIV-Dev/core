@@ -27,7 +27,7 @@ export function parse_enum(tokenizer: Tokenizer, latest_token: Token): NVEnum {
     if (l.type === 'whitespace' || l.type === 'newline') {
       tokenizer.skipWhitespacesNewlines();
       continue;
-    };
+    }
     if (l.type === 'rbrack') break;
     if (l.type === 'variable') {
       items.push(l.value);

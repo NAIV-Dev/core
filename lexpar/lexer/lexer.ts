@@ -12,6 +12,7 @@ module.exports = {
   dot                  : '.',
   comma                : ',',
   slash                : '/',
+  colon                : ':',
   newline              : { match: /\n|\r\n/, lineBreaks: true },
   free                 : /./
 }
