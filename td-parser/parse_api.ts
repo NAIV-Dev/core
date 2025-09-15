@@ -36,7 +36,7 @@ export function parse_api(tokenizer: Tokenizer, latest_token: Token): NVAPI {
   return { method, url_path, data };
 }
 
-function parse_api_url_path(tokenizer: Tokenizer, latest_token: Token): string {
+export function parse_api_url_path(tokenizer: Tokenizer, latest_token: Token): string {
   let l: Token | undefined = latest_token;
 
   let url_path: string = '';

@@ -9,6 +9,7 @@ import { NVSchema, parse_schema } from "./parse_schema";
 import { NVAPI, parse_api } from "./parse_api";
 import { NVFlow, parse_flow } from "./parse_flow";
 import { NVCron, parse_cron } from "./parse_cron";
+import { NVTrigger, parse_trigger } from "./parse_trigger";
 
 interface Result {
   list_enum: NVEnum[]
@@ -17,6 +18,7 @@ interface Result {
   list_api: NVAPI[]
   list_flow: NVFlow[]
   list_cron: NVCron[]
+  list_trigger: NVTrigger[]
 }
 
 function main(filename: string) {
@@ -31,7 +33,8 @@ function main(filename: string) {
     list_schema: [],
     list_api: [],
     list_flow: [],
-    list_cron: []
+    list_cron: [],
+    list_trigger: [],
   };
   let tokenizer: Tokenizer = new Tokenizer(code);
   
@@ -61,6 +64,7 @@ function main(filename: string) {
           result.list_cron.push(parse_cron(tokenizer, l));
           break;
         case 'trigger':
+          result.list_trigger.push(parse_trigger(tokenizer, l));
           break;
         case 'blueprint':
           break;

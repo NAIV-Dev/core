@@ -117,3 +117,28 @@ flow LoginPage {
 cron [5 4 * * *] generate summary data {
   generate summary data for executive dashboard
 }
+
+cron [5 4 * * *] generate summary data {
+  generate summary data for executive dashboard
+}
+
+cron [5 4 * * *] generate summary data {
+  generate summary data for executive dashboard
+}
+
+cron [5 4 * * *] generate summary data {
+  generate summary data for executive dashboard
+}
+
+trigger on insert table User {
+  initialize empty summary data for newly created User
+}
+trigger on call api post /checkout {
+  add analytics data for product checkout
+}
+trigger on insert any table {
+  add log insert table row
+}
+trigger on call any api {
+  add log api
+}

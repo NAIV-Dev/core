@@ -54,14 +54,19 @@ export function parse_cron(tokenizer: Tokenizer, latest_token: Token): NVCron {
   
   let description: string = '';
   while (l = tokenizer.peek()) {
+    let break_while = false;
     switch (l?.type) {
       case 'rbrack':
         tokenizer.next();
+        break_while = true;
         break;
       default:
         l = tokenizer.next();
         description = `${description}${l?.value}`;
         continue;
+    }
+    if (break_while) {
+      break;
     }
   }
 
