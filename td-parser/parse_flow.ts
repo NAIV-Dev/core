@@ -1,15 +1,31 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
 import { parse_flow_data } from "./parse_flow_data";
-import { NVFlowItem } from "./parse_flow_data_item";
+import { AST_FlowItem } from "./parse_flow_data_item";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVFlow {
+export interface AST_Flow {
   name: string
-  items: NVFlowItem[]
+  items: AST_FlowItem[]
+  _source: {
+    _all: AST_Token_Source
+    name: Token_Source
+    items: Token_Source
+  }
 }
 
-export function parse_flow(tokenizer: Tokenizer, latest_token: Token): NVFlow {
+export function parse_flow(tokenizer: Tokenizer, latest_token: Token): AST_Flow {
   let l: Token | undefined = latest_token;
+
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_name: Token_Source = { col: 0, line: 0 };
+  let source_items: Token_Source = { col: 0, line: 0 };
   
   tokenizer.skipWhitespacesNewlines();
   l = tokenizer.next();
@@ -24,6 +40,19 @@ export function parse_flow(tokenizer: Tokenizer, latest_token: Token): NVFlow {
     throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
   }
 
-  const items: NVFlowItem[] = parse_flow_data(tokenizer, l);
-  return { name, items };
+  const items: AST_FlowItem[] = parse_flow_data(tokenizer, l);
+
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    name,
+    items,
+    _source: {
+      _all,
+      name: source_name,
+      items: source_items
+    }
+  };
 }

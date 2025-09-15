@@ -2,32 +2,27 @@ import path from "path";
 import fs from 'fs';
 import { cwd } from "process";
 import { Token } from 'moo';
-import { NVEnum, parse_enum } from "./parse_enum";
-import { NVTable, parse_table } from "./parse_table";
+import { AST_Enum, parse_enum } from "./parse_enum";
+import { AST_Table, parse_table } from "./parse_table";
 import { Tokenizer } from "./create-tokenizer";
-import { NVSchema, parse_schema } from "./parse_schema";
-import { NVAPI, parse_api } from "./parse_api";
-import { NVFlow, parse_flow } from "./parse_flow";
-import { NVCron, parse_cron } from "./parse_cron";
-import { NVTrigger, parse_trigger } from "./parse_trigger";
+import { AST_Schema, parse_schema } from "./parse_schema";
+import { AST_API, parse_api } from "./parse_api";
+import { AST_Flow, parse_flow } from "./parse_flow";
+import { AST_Cron, parse_cron } from "./parse_cron";
+import { AST_Trigger, parse_trigger } from "./parse_trigger";
 
-interface Result {
-  list_enum: NVEnum[]
-  list_table: NVTable[]
-  list_schema: NVSchema[]
-  list_api: NVAPI[]
-  list_flow: NVFlow[]
-  list_cron: NVCron[]
-  list_trigger: NVTrigger[]
+interface AST_Result {
+  list_enum: AST_Enum[]
+  list_table: AST_Table[]
+  list_schema: AST_Schema[]
+  list_api: AST_API[]
+  list_flow: AST_Flow[]
+  list_cron: AST_Cron[]
+  list_trigger: AST_Trigger[]
 }
 
-function main(filename: string) {
-  console.log('------- start --------');
-  if (!fs.existsSync(filename)) {
-    throw new Error(`file ${filename} doesnt exist`);
-  }
-  const code = fs.readFileSync(filename, 'utf-8');
-  let result: Result = {
+export function top_down_parser(code: string): AST_Result {
+  let result: AST_Result = {
     list_enum: [],
     list_table: [],
     list_schema: [],
@@ -37,7 +32,7 @@ function main(filename: string) {
     list_trigger: [],
   };
   let tokenizer: Tokenizer = new Tokenizer(code);
-  
+
   let l: Token | undefined;
   while (l = tokenizer.next()) {
     if (l.type === 'whitespace' || l.type === 'newline') {
@@ -74,7 +69,17 @@ function main(filename: string) {
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
   }
 
-  console.log(JSON.stringify(result, null, 2));
+  return result;
+}
+
+function main(filename: string) {
+  console.log('------- start --------');
+  if (!fs.existsSync(filename)) {
+    throw new Error(`file ${filename} doesnt exist`);
+  }
+  const code = fs.readFileSync(filename, 'utf-8');
+
+  console.log(JSON.stringify(top_down_parser(code), null, 2));
   console.log('------- finish --------');
 }
 

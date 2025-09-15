@@ -1,17 +1,33 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { NVTableFieldType, parse_table_field_type } from "./parse_table_field_type";
+import { AST_TableFieldType, parse_table_field_type } from "./parse_table_field_type";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVTableField {
+export interface AST_TableField {
   column_name: string
-  type: NVTableFieldType
+  type: AST_TableFieldType
+  _source: {
+    _all: AST_Token_Source
+    column_name: Token_Source
+    type: Token_Source
+  }
 }
 
-export function parse_table_field(tokenizer: Tokenizer, latest_token: Token): NVTableField | undefined {
+export function parse_table_field(tokenizer: Tokenizer, latest_token: Token): AST_TableField | undefined {
   let l: Token | undefined = latest_token;
 
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_column_name: Token_Source = { col: 0, line: 0 };
+  let source_type: Token_Source = { col: 0, line: 0 };
+
   const column_name: string = tokenizer.next()!.value;
-  let type: NVTableFieldType | undefined;
+  let type: AST_TableFieldType | undefined;
 
   while (l = tokenizer.peek()) {
     if (l.type === 'whitespace') {
@@ -22,7 +38,7 @@ export function parse_table_field(tokenizer: Tokenizer, latest_token: Token): NV
       if (!type) {
         throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
       }
-      return { column_name, type };
+      break;
     }
     if (l.type === 'variable') {
       if (type) {
@@ -33,6 +49,18 @@ export function parse_table_field(tokenizer: Tokenizer, latest_token: Token): NV
     }
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
   }
+
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
   
-  throw new Error(`${l!.line},${l!.col}: Unexpected token ${l!.type} with value: "${l!.value}"`);
+  return {
+    column_name,
+    type: type!,
+    _source: {
+      _all,
+      column_name: source_column_name,
+      type: source_type
+    }
+  };
 }

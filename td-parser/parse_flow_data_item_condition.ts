@@ -1,20 +1,36 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { NVFlowItem } from "./parse_flow_data_item";
+import { AST_FlowItem } from "./parse_flow_data_item";
 import { parse_flow_data } from "./parse_flow_data";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVFlowItemCondition {
-  yes?: NVFlowItem[]
-  no?: NVFlowItem[]
+export interface AST_FlowItemCondition {
+  yes?: AST_FlowItem[]
+  no?: AST_FlowItem[]
+  _source: {
+    _all: AST_Token_Source
+    yes?: Token_Source
+    no?: Token_Source
+  }
 }
 
-export function parse_flow_data_item_condition(tokenizer: Tokenizer, latest_token: Token): NVFlowItemCondition {
+export function parse_flow_data_item_condition(tokenizer: Tokenizer, latest_token: Token): AST_FlowItemCondition {
   let l: Token | undefined = latest_token;
+
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_yes: Token_Source = { col: 0, line: 0 };
+  let source_no: Token_Source = { col: 0, line: 0 };
 
   tokenizer.skipWhitespacesNewlines();
 
-  let yes: NVFlowItem[] | undefined;
-  let no: NVFlowItem[] | undefined;
+  let yes: AST_FlowItem[] | undefined;
+  let no: AST_FlowItem[] | undefined;
   l = tokenizer.peek();
   if (l?.type == 'variable' && (l.value == 'yes' || l.value == 'no')) {
     tokenizer.next();
@@ -42,5 +58,17 @@ export function parse_flow_data_item_condition(tokenizer: Tokenizer, latest_toke
     }
   }
 
-  return { yes, no };
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    yes,
+    no,
+    _source: {
+      _all,
+      yes: source_yes,
+      no: source_no,
+    }
+  };
 }

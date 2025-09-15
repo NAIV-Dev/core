@@ -1,28 +1,44 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVTableFieldTypeAttribute {
-  key: string
-  type: 'boolean' | 'string' | 'enum-value'
-  value: string | number | boolean
-}
-
-export interface NVTableFieldType {
+export interface AST_TableFieldType {
   type: string
   subtype?: string
   param1?: number
   param2?: number
-  attributes?: NVTableFieldTypeAttribute[]
+  attributes?: AST_TableFieldTypeAttribute[]
+  _source: {
+    _all: AST_Token_Source
+    type: Token_Source
+    subtype?: Token_Source
+    param1?: Token_Source
+    param2?: Token_Source
+    attributes?: Token_Source
+  }
 }
 
-export function parse_table_field_type(tokenizer: Tokenizer, latest_token: Token): NVTableFieldType {
+export function parse_table_field_type(tokenizer: Tokenizer, latest_token: Token): AST_TableFieldType {
   let l: Token | undefined = latest_token;
+
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_type: Token_Source = { col: 0, line: 0 };
+  let source_param1: Token_Source | undefined;
+  let source_param2: Token_Source | undefined;
+  let source_subtype: Token_Source | undefined;
+  let source_attributes: Token_Source | undefined;
 
   let type: string | undefined;
   let param1: number | undefined;
   let param2: number | undefined;
   let subtype: string | undefined;
-  let attributes: NVTableFieldTypeAttribute[] | undefined;
+  let attributes: AST_TableFieldTypeAttribute[] | undefined;
 
   while (l = tokenizer.peek()) {
     if (l.type === 'variable') {
@@ -45,7 +61,7 @@ export function parse_table_field_type(tokenizer: Tokenizer, latest_token: Token
       if (!type) {
         throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
       }
-      return { type, param1, param2, subtype, attributes };
+      break;
     }
     if (l.type === 'lparen') {
       if (!type) {
@@ -69,12 +85,37 @@ export function parse_table_field_type(tokenizer: Tokenizer, latest_token: Token
     }
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
   }
-  
-  throw new Error(`${l!.line},${l!.col}: Unexpected token ${l!.type} with value: "${l!.value}"`);
+
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    type: type!,
+    param1,
+    param2,
+    subtype,
+    attributes,
+    _source: {
+      _all,
+      type: source_type,
+      param1: source_param1,
+      param2: source_param2,
+      subtype: source_subtype,
+      attributes: source_attributes
+    }
+  };
 }
 
 function parse_table_field_type_param(tokenizer: Tokenizer, latest_token: Token): (number | undefined)[] {
   let l: Token | undefined = latest_token;
+
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
 
   let has_open_paren: boolean = false;
   let has_close_paren: boolean = false;
@@ -98,7 +139,7 @@ function parse_table_field_type_param(tokenizer: Tokenizer, latest_token: Token)
       if (!has_open_paren || !has_close_paren) {
         throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
       }
-      return [];
+      break;
     }
     if (l.type === 'number') {
       if (!has_open_paren || has_close_paren) {
@@ -132,16 +173,27 @@ function parse_table_field_type_param(tokenizer: Tokenizer, latest_token: Token)
       }
       has_close_paren = true;
       tokenizer.next();
-      return [param1, param2];
+      break;
     }
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
   }
 
-  throw new Error(`${l!.line},${l!.col}: Unexpected token ${l!.type} with value: "${l!.value}"`);
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return [param1, param2];
 }
 
 function parse_table_field_type_subtype(tokenizer: Tokenizer, latest_token: Token): string {
   let l: Token | undefined = latest_token;
+
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
 
   while (l = tokenizer.peek()) {
     if (l.type === 'whitespace') {
@@ -150,50 +202,94 @@ function parse_table_field_type_subtype(tokenizer: Tokenizer, latest_token: Toke
     };
     if (l.type === 'variable') {
       tokenizer.next();
-      return l.value;
+      break;
     }
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
   }
 
-  throw new Error(`${l!.line},${l!.col}: Unexpected token ${l!.type} with value: "${l!.value}"`);
+  if (!l) {
+    throw new Error(`${l!.line},${l!.col}: Unexpected token ${l!.type} with value: "${l!.value}"`);
+  }
+
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return l.value;
 }
 
-function parse_table_field_type_attribute(tokenizer: Tokenizer, latest_token: Token): NVTableFieldTypeAttribute {
+export interface AST_TableFieldTypeAttribute {
+  key: string
+  type: 'boolean' | 'string' | 'enum-value'
+  value: string | number | boolean
+  _source: {
+    _all: AST_Token_Source
+    key: Token_Source
+    type: Token_Source
+    value: Token_Source
+  }
+}
+
+function parse_table_field_type_attribute(tokenizer: Tokenizer, latest_token: Token): AST_TableFieldTypeAttribute {
   let l: Token | undefined = latest_token;
 
-  let attribute: NVTableFieldTypeAttribute | undefined;
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_key: Token_Source = { col: 0, line: 0 };
+  let source_type: Token_Source = { col: 0, line: 0 };
+  let source_value: Token_Source = { col: 0, line: 0 };
+
+  let key: string = '';
+  let type: 'boolean' | 'string' | 'enum-value' = 'boolean';
+  let value: string | number | boolean = '';
 
   while (l = tokenizer.peek()) {
     if (l.type === 'single_quoted_string' || l.type === 'double_quoted_string' || l.type === 'number') {
-      if (!attribute) {
+      if (!key) {
         throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
       }
-      attribute.type = 'string';
-      attribute.value = l.value;
+      type = 'string';
+      value = l.value;
       tokenizer.next();
-      return attribute;
+      break;
     }
     if (l.type === 'variable') {
-      if (attribute) {
-        attribute.type = 'enum-value';
-        attribute.value = l.value;
+      if (key) {
+        type = 'enum-value';
+        value = l.value;
         tokenizer.next();
-        return attribute;
+        break;
       }
-      attribute = {
-        key: l.value,
-        value: true,
-        type: 'boolean'
-      };
+      key = l.value;
+      value = true;
+      type = 'boolean';
       tokenizer.next();
       if (tokenizer.peek()?.type == 'eq') {
         tokenizer.next();
         continue;
       }
-      return attribute;
+      break;
     }
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
   }
 
-  throw new Error(`${l!.line},${l!.col}: Unexpected token ${l!.type} with value: "${l!.value}"`);
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    key,
+    type,
+    value,
+    _source: {
+      _all,
+      key: source_key,
+      type: source_type,
+      value: source_value,
+    }
+  };
 }

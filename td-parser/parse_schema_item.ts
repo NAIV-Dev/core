@@ -1,10 +1,16 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { NVSchemaItemType, parse_schema_item_type_inline_schema, parse_schema_item_type_normal } from "./parse_schema_item_type";
+import { AST_SchemaItemType, parse_schema_item_type_inline_schema, parse_schema_item_type_normal } from "./parse_schema_item_type";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVSchemaItem {
+export interface AST_SchemaItem {
   key: string
-  type: NVSchemaItemType
+  type: AST_SchemaItemType
+  _source: {
+    _all: AST_Token_Source
+    key: Token_Source
+    type: Token_Source
+  }
 }
 
 export interface ParseSchemaItemConfiguration {
@@ -12,11 +18,21 @@ export interface ParseSchemaItemConfiguration {
   error_on_inline_schema?: boolean
 }
 
-export function parse_schema_item(tokenizer: Tokenizer, latest_token: Token, config?: ParseSchemaItemConfiguration): NVSchemaItem {
+export function parse_schema_item(tokenizer: Tokenizer, latest_token: Token, config?: ParseSchemaItemConfiguration): AST_SchemaItem {
   let l: Token | undefined = latest_token;
 
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_key: Token_Source = { col: 0, line: 0 };
+  let source_type: Token_Source = { col: 0, line: 0 };
+
   const key: string = tokenizer.next()!.value;
-  let type: NVSchemaItemType | undefined;
+  let type: AST_SchemaItemType | undefined;
   let array_dimension: number = 0;
 
   while (l = tokenizer.peek()) {
@@ -28,7 +44,7 @@ export function parse_schema_item(tokenizer: Tokenizer, latest_token: Token, con
       if (!type) {
         throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
       }
-      return { key, type };
+      break;
     }
     if (l.type === 'variable') {
       if (type) {
@@ -59,5 +75,17 @@ export function parse_schema_item(tokenizer: Tokenizer, latest_token: Token, con
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
   }
 
-  throw new Error(`${l!.line},${l!.col}: Unexpected token ${l!.type} with value: "${l!.value}"`);
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    key,
+    type: type!,
+    _source: {
+      _all,
+      key: source_key,
+      type: source_type
+    }
+  };
 }

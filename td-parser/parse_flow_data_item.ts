@@ -1,17 +1,39 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { NVFlowItemCondition, parse_flow_data_item_condition } from "./parse_flow_data_item_condition";
+import { AST_FlowItemCondition, parse_flow_data_item_condition } from "./parse_flow_data_item_condition";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVFlowItem {
+export interface AST_FlowItem {
   id?: number
   type: 'io' | 'process' | 'condition' | 'goto'
   data: string
   goto_destination_id?: number
-  condition_flow?: NVFlowItemCondition
+  condition_flow?: AST_FlowItemCondition
+  _source: {
+    _all: AST_Token_Source
+    id?: Token_Source
+    type: Token_Source
+    data: Token_Source
+    goto_destination_id?: Token_Source
+    condition_flow?: Token_Source
+  }
 }
 
-export function parse_flow_data_item(tokenizer: Tokenizer, latest_token: Token): NVFlowItem {
+export function parse_flow_data_item(tokenizer: Tokenizer, latest_token: Token): AST_FlowItem {
   let l: Token | undefined = latest_token;
+
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_id: Token_Source | undefined;
+  let source_type: Token_Source = { col: 0, line: 0 };
+  let source_data: Token_Source = { col: 0, line: 0 };
+  let source_goto_destination_id: Token_Source | undefined;
+  let source_condition_flow: Token_Source | undefined;
 
   let id: number | undefined;
   if (l.type === 'number') {
@@ -69,10 +91,28 @@ export function parse_flow_data_item(tokenizer: Tokenizer, latest_token: Token):
     }
   }
 
-  let condition_flow: NVFlowItemCondition | undefined;
+  let condition_flow: AST_FlowItemCondition | undefined;
   if (type === 'condition') {
     condition_flow = parse_flow_data_item_condition(tokenizer, l!);
   }
 
-  return { id, type, data, goto_destination_id, condition_flow };
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    id,
+    type,
+    data,
+    goto_destination_id,
+    condition_flow,
+    _source: {
+      _all,
+      id: source_id,
+      type: source_type,
+      data: source_data,
+      goto_destination_id: source_goto_destination_id,
+      condition_flow: source_condition_flow
+    }
+  };
 }

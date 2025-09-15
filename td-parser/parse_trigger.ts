@@ -1,16 +1,36 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
 import { parse_api_url_path } from "./parse_api";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVTrigger {
+export interface AST_Trigger {
   type: 'one-table' | 'one-api' | 'all-table' | 'all-api'
   event: 'call' | 'insert' | 'update' | 'delete'
   entity_name: string
   description: string
+  _source: {
+    _all: AST_Token_Source
+    type: Token_Source
+    event: Token_Source
+    entity_name: Token_Source
+    description: Token_Source
+  }
 }
 
-export function parse_trigger(tokenizer: Tokenizer, latest_token: Token): NVTrigger {
+export function parse_trigger(tokenizer: Tokenizer, latest_token: Token): AST_Trigger {
   let l: Token | undefined = latest_token;
+
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_type: Token_Source = { col: 0, line: 0 };
+  let source_event: Token_Source = { col: 0, line: 0 };
+  let source_entity_name: Token_Source = { col: 0, line: 0 };
+  let source_description: Token_Source = { col: 0, line: 0 };
   
   tokenizer.skipWhitespaces();
   l = tokenizer.next();
@@ -134,5 +154,21 @@ export function parse_trigger(tokenizer: Tokenizer, latest_token: Token): NVTrig
     }
   }
 
-  return { type: type!, event, entity_name, description: description.trim() };
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    type: type!,
+    event,
+    entity_name,
+    description: description.trim(),
+    _source: {
+      _all,
+      type: source_type,
+      event: source_event,
+      entity_name: source_entity_name,
+      description: source_description,
+    }
+  };
 }

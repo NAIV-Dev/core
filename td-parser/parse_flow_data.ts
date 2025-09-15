@@ -1,11 +1,11 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { NVFlowItem, parse_flow_data_item } from "./parse_flow_data_item";
+import { AST_FlowItem, parse_flow_data_item } from "./parse_flow_data_item";
 
-export function parse_flow_data(tokenizer: Tokenizer, latest_token: Token): NVFlowItem[] {
+export function parse_flow_data(tokenizer: Tokenizer, latest_token: Token): AST_FlowItem[] {
   let l: Token | undefined = latest_token;
 
-  const items: NVFlowItem[] = [];
+  const items: AST_FlowItem[] = [];
   while (l = tokenizer.peek()) {
     if (l.type === 'lbrack') {
       tokenizer.next();
@@ -20,7 +20,7 @@ export function parse_flow_data(tokenizer: Tokenizer, latest_token: Token): NVFl
       break;
     }
     if (l.type === 'variable' || l.type === 'number') {
-      const item: NVFlowItem = parse_flow_data_item(tokenizer, l);
+      const item: AST_FlowItem = parse_flow_data_item(tokenizer, l);
       if (item) {
         items.push(item);
       }

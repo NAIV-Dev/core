@@ -1,19 +1,35 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { NVSchemaItem } from "./parse_schema_item";
+import { AST_SchemaItem } from "./parse_schema_item";
 import { parse_schema_data, ParseSchemaDataConfiguration } from "./parse_schema_data";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVSchema {
+export interface AST_Schema {
   name: string
-  items: NVSchemaItem[]
+  items: AST_SchemaItem[]
+  _source: {
+    _all: AST_Token_Source
+    name: Token_Source
+    items: Token_Source
+  }
 }
 
 export interface ParseSchemaConfiguration {
   parse_schema_data_config?: ParseSchemaDataConfiguration
 }
 
-export function parse_schema(tokenizer: Tokenizer, latest_token: Token, config?: ParseSchemaConfiguration): NVSchema {
+export function parse_schema(tokenizer: Tokenizer, latest_token: Token, config?: ParseSchemaConfiguration): AST_Schema {
   let l: Token | undefined = latest_token;
+
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_name: Token_Source = { col: 0, line: 0 };
+  let source_items: Token_Source = { col: 0, line: 0 };
   
   tokenizer.skipWhitespacesNewlines();
   l = tokenizer.next();
@@ -28,7 +44,19 @@ export function parse_schema(tokenizer: Tokenizer, latest_token: Token, config?:
     throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
   }
 
-  const items: NVSchemaItem[] = parse_schema_data(tokenizer, l, config?.parse_schema_data_config);
-  return { name, items };
-}
+  const items: AST_SchemaItem[] = parse_schema_data(tokenizer, l, config?.parse_schema_data_config);
 
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    name,
+    items,
+    _source: {
+      _all,
+      name: source_name,
+      items: source_items
+    }
+  };
+}

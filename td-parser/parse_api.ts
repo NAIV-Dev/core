@@ -1,15 +1,33 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { NVAPIData, parse_api_data } from "./parse_api_data";
+import { AST_APIData, parse_api_data } from "./parse_api_data";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVAPI {
+export interface AST_API {
   method: string
   url_path: string
-  data: NVAPIData
+  data: AST_APIData
+  _source: {
+    _all: AST_Token_Source
+    method: Token_Source
+    url_path: Token_Source
+    data: Token_Source
+  }
 }
 
-export function parse_api(tokenizer: Tokenizer, latest_token: Token): NVAPI {
+export function parse_api(tokenizer: Tokenizer, latest_token: Token): AST_API {
   let l: Token | undefined = latest_token;
+
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_method: Token_Source = { col: 0, line: 0 };
+  let source_url_path: Token_Source = { col: 0, line: 0 };
+  let source_data: Token_Source = { col: 0, line: 0 };
   
   tokenizer.skipWhitespacesNewlines();
   l = tokenizer.next();
@@ -32,8 +50,23 @@ export function parse_api(tokenizer: Tokenizer, latest_token: Token): NVAPI {
     throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
   }
 
-  const data: NVAPIData = parse_api_data(tokenizer, l);
-  return { method, url_path, data };
+  const data: AST_APIData = parse_api_data(tokenizer, l);
+
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    method,
+    url_path,
+    data,
+    _source: {
+      _all,
+      method: source_method,
+      url_path: source_url_path,
+      data: source_data
+    }
+  };
 }
 
 export function parse_api_url_path(tokenizer: Tokenizer, latest_token: Token): string {
@@ -50,5 +83,6 @@ export function parse_api_url_path(tokenizer: Tokenizer, latest_token: Token): s
     }
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
   }
+
   return url_path;
 }

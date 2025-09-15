@@ -1,14 +1,32 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVCron {
+export interface AST_Cron {
   time: string
   title: string
   description: string
+  _source: {
+    _all: AST_Token_Source
+    time: Token_Source
+    title: Token_Source
+    description: Token_Source
+  }
 }
 
-export function parse_cron(tokenizer: Tokenizer, latest_token: Token): NVCron {
+export function parse_cron(tokenizer: Tokenizer, latest_token: Token): AST_Cron {
   let l: Token | undefined = latest_token;
+
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let source_time: Token_Source = { col: 0, line: 0 };
+  let source_title: Token_Source = { col: 0, line: 0 };
+  let source_description: Token_Source = { col: 0, line: 0 };
   
   tokenizer.skipWhitespaces();
   l = tokenizer.next();
@@ -70,5 +88,19 @@ export function parse_cron(tokenizer: Tokenizer, latest_token: Token): NVCron {
     }
   }
 
-  return { time, title: title.trim(), description: description.trim() };
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    time,
+    title: title.trim(),
+    description: description.trim(),
+    _source: {
+      _all,
+      time: source_time,
+      title: source_title,
+      description: source_description
+    }
+  };
 }

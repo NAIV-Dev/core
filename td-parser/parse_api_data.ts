@@ -1,32 +1,57 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { NVSchemaItem } from "./parse_schema_item";
+import { AST_SchemaItem } from "./parse_schema_item";
 import { parse_schema_data } from "./parse_schema_data";
-import { NVAPIReturnType, parse_api_data_return_type } from "./parse_api_data_return_type";
-import { NVSchemaItemType } from "./parse_schema_item_type";
+import { AST_APIReturnType, parse_api_data_return_type } from "./parse_api_data_return_type";
+import { AST_SchemaItemType } from "./parse_schema_item_type";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVAPIData {
+export interface AST_APIData {
   alias?: string
   descriptions: string[]
-  headers?: NVSchemaItem[]
-  query?: NVSchemaItem[]
-  path?: NVSchemaItem[]
-  body?: NVSchemaItem[]
-  return_type?: NVAPIReturnType
+  headers?: AST_SchemaItem[]
+  query?: AST_SchemaItem[]
+  path?: AST_SchemaItem[]
+  body?: AST_SchemaItem[]
+  return_type?: AST_APIReturnType
+  _source: {
+    _all: AST_Token_Source
+    alias?: Token_Source
+    descriptions: Token_Source
+    headers?: Token_Source
+    query?: Token_Source
+    path?: Token_Source
+    body?: Token_Source
+    return_type?: Token_Source
+  }
 }
 
-export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): NVAPIData {
+export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): AST_APIData {
   let l: Token | undefined = latest_token;
 
-  const data: NVAPIData = {
-    alias: undefined,
-    descriptions: [],
-    headers: undefined,
-    query: undefined,
-    path: undefined,
-    body: undefined,
-    return_type: undefined,
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
   };
+
+  let source_alias: Token_Source = { col: 0, line: 0 };
+  let source_descriptions: Token_Source = { col: 0, line: 0 };
+  let source_headers: Token_Source = { col: 0, line: 0 };
+  let source_query: Token_Source = { col: 0, line: 0 };
+  let source_path: Token_Source = { col: 0, line: 0 };
+  let source_body: Token_Source = { col: 0, line: 0 };
+  let source_return_type: Token_Source = { col: 0, line: 0 };
+
+  let alias: string | undefined;
+  let descriptions: string[] = [];
+  let headers: AST_SchemaItem[] | undefined;
+  let query: AST_SchemaItem[] | undefined;
+  let path: AST_SchemaItem[] | undefined;
+  let body: AST_SchemaItem[] | undefined;
+  let return_type: AST_APIReturnType | undefined;
+
   while (l = tokenizer.peek()) {
     if (l.type === 'lbrack') {
       tokenizer.next();
@@ -43,7 +68,7 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): NVAPI
     if (l.type === 'variable') {
       switch (l.value) {
         case 'alias':
-          if (data.alias) {
+          if (alias) {
             throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
           }
           tokenizer.next();
@@ -52,7 +77,7 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): NVAPI
           if (l?.type !== 'variable') {
             throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
           }
-          data.alias = l.value;
+          alias = l.value;
           continue;
         case 'description':
           tokenizer.next();
@@ -72,14 +97,16 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): NVAPI
               break;
             }
           }
-          data.descriptions.push(desc_acc);
+          descriptions.push(desc_acc);
           continue;
         case 'headers':
         case 'query':
         case 'path':
           const hqp_key = l.value as ('headers' | 'query' | 'path');
-          if (data[hqp_key]) {
-            throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
+          switch (l.value) {
+            case 'headers': if (headers) throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
+            case 'query': if (query) throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
+            case 'path': if (path) throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
           }
           tokenizer.next();
           tokenizer.skipWhitespacesNewlines();
@@ -87,11 +114,16 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): NVAPI
           if (l?.type !== 'lbrack') {
             throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
           }
-          data[hqp_key] = parse_schema_data(tokenizer, l, {
+          const temp_res = parse_schema_data(tokenizer, l, {
             parse_schema_item_config: {
               error_on_inline_schema: true
             }
           });
+          switch (l.value) {
+            case 'headers': headers = temp_res; break;
+            case 'query': query = temp_res; break;
+            case 'path': path = temp_res; break;
+          }
           continue;
         case 'body':
           tokenizer.next();
@@ -100,12 +132,12 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): NVAPI
           if (l?.type !== 'lbrack') {
             throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
           }
-          data.body = parse_schema_data(tokenizer, l);
+          body = parse_schema_data(tokenizer, l);
           continue;
         case 'return':
           tokenizer.next();
           tokenizer.skipNewLine();
-          data.return_type = parse_api_data_return_type(tokenizer, l);
+          return_type = parse_api_data_return_type(tokenizer, l);
           continue;
         default:
           throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
@@ -115,5 +147,27 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): NVAPI
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
   }
 
-  return data;
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    alias,
+    descriptions,
+    headers,
+    query,
+    path,
+    body,
+    return_type,
+    _source: {
+      _all,
+      alias: source_alias,
+      descriptions: source_descriptions,
+      headers: source_headers,
+      query: source_query,
+      path: source_path,
+      body: source_body,
+      return_type: source_return_type,
+    }
+  };
 }

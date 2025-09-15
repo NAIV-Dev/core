@@ -1,18 +1,34 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { NVSchemaItemType, parse_schema_item_type_inline_schema, parse_schema_item_type_normal } from "./parse_schema_item_type";
+import { AST_SchemaItemType, parse_schema_item_type_inline_schema, parse_schema_item_type_normal } from "./parse_schema_item_type";
+import { AST_Token_Source, Token_Source } from "./parser-utility";
 
-export interface NVAPIReturnType {
+export interface AST_APIReturnType {
   kind: 'stream' | 'normal'
-  type: NVSchemaItemType
+  type: AST_SchemaItemType
+  _source: {
+    _all: AST_Token_Source
+    kind: Token_Source
+    type: Token_Source
+  }
 }
 
-export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: Token): NVAPIReturnType | undefined {
+export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: Token): AST_APIReturnType | undefined {
   let l: Token | undefined = latest_token;
 
-  let type: NVSchemaItemType | undefined;
+  const _all: AST_Token_Source = {
+    from_line: l.line,
+    from_col: l.col,
+    to_line: 0,
+    to_col: 0
+  };
+
+  let type: AST_SchemaItemType | undefined;
   let kind: 'stream' | 'normal' = 'normal';
   let array_dimension: number = 0;
+
+  let source_kind: Token_Source = { col: 0, line: 0 };
+  let source_type: Token_Source = { col: 0, line: 0 };;
 
   while (l = tokenizer.peek()) {
     if (l.type === 'whitespace') {
@@ -40,6 +56,10 @@ export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: T
           throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
         }
         kind = 'stream';
+        source_kind = {
+          line: l.line,
+          col: l.col,
+        };
         tokenizer.skipWhitespaces();
         continue;
       }
@@ -49,6 +69,10 @@ export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: T
         tokenizer.skipWhitespaces();
         continue;
       }
+      source_type = {
+        line: l.line,
+        col: l.col,
+      };
       type = parse_schema_item_type_normal(tokenizer, l);
       if (array_dimension > 0) {
         type.array_dimension = array_dimension;
@@ -56,6 +80,10 @@ export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: T
       break;
     }
     if (l.type === 'lbrack') {
+      source_type = {
+        line: l.line,
+        col: l.col,
+      };
       type = parse_schema_item_type_inline_schema(tokenizer, l);
       if (array_dimension > 0) {
         type.array_dimension = array_dimension;
@@ -65,5 +93,17 @@ export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: T
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
   }
 
-  return { type: type!, kind };
+  l = tokenizer.peek();
+  _all.to_line = l!.line;
+  _all.to_col = l!.col;
+
+  return {
+    type: type!,
+    kind,
+    _source: {
+      _all,
+      type: source_type,
+      kind: source_kind,
+    }
+  };
 }
