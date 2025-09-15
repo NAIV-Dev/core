@@ -8,6 +8,8 @@ module.exports = {
   rparen               : ')',
   lbrack               : '{',
   rbrack               : '}',
+  lsqbrack             : '[',
+  rsqbrack             : ']',
   eq                   : '=',
   dot                  : '.',
   comma                : ',',
