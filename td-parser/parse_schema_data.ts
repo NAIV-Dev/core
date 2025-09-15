@@ -14,15 +14,15 @@ export function parse_schema_data(tokenizer: Tokenizer, latest_token: Token, con
     if (l.type === 'lbrack') {
       tokenizer.next();
       continue;
-    };
+    }
     if (l.type === 'whitespace' || l.type === 'newline') {
       tokenizer.skipWhitespacesNewlines();
       continue;
-    };
+    }
     if (l.type === 'rbrack') {
       tokenizer.next();
       break;
-    };
+    }
     if (l.type === 'variable') {
       const item: NVSchemaItem | undefined = parse_schema_item(tokenizer, l, config?.parse_schema_item_config);
       if (item) {

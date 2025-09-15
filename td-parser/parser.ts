@@ -7,12 +7,14 @@ import { NVTable, parse_table } from "./parse_table";
 import { Tokenizer } from "./create-tokenizer";
 import { NVSchema, parse_schema } from "./parse_schema";
 import { NVAPI, parse_api } from "./parse_api";
+import { NVFlow, parse_flow } from "./parse_flow";
 
 interface Result {
   list_enum: NVEnum[]
   list_table: NVTable[]
   list_schema: NVSchema[]
   list_api: NVAPI[]
+  list_flow: NVFlow[]
 }
 
 function main(filename: string) {
@@ -25,7 +27,8 @@ function main(filename: string) {
     list_enum: [],
     list_table: [],
     list_schema: [],
-    list_api: []
+    list_api: [],
+    list_flow: []
   };
   let tokenizer: Tokenizer = new Tokenizer(code);
   
@@ -49,6 +52,7 @@ function main(filename: string) {
           result.list_api.push(parse_api(tokenizer, l));
           break;
         case 'flow':
+          result.list_flow.push(parse_flow(tokenizer, l));
           break;
         case 'cron':
           break;
