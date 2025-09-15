@@ -152,7 +152,7 @@ trigger on call any api {
 }
 ```
 
-### Blueprint
+### Blueprint (Experimental)
 
 ```
 blueprint Accounting Module {
