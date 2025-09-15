@@ -111,7 +111,6 @@ export function parse_trigger(tokenizer: Tokenizer, latest_token: Token): NVTrig
 
   tokenizer.skipWhitespacesNewlines();
   l = tokenizer.next();
-  console.log(l);
   if (l?.type !== 'lbrack') {
     throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
   }
