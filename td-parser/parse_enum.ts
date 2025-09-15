@@ -58,8 +58,8 @@ export function parse_enum(tokenizer: Tokenizer, latest_token: Token): AST_Enum 
   }
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
   
   return {
     name,

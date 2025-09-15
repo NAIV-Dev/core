@@ -53,8 +53,8 @@ export function parse_api(tokenizer: Tokenizer, latest_token: Token): AST_API {
   const data: AST_APIData = parse_api_data(tokenizer, l);
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return {
     method,

@@ -24,8 +24,8 @@ export function parse_flow_data_item_condition(tokenizer: Tokenizer, latest_toke
     to_col: 0
   };
 
-  let source_yes: Token_Source = { col: 0, line: 0 };
-  let source_no: Token_Source = { col: 0, line: 0 };
+  let source_yes: Token_Source | undefined;
+  let source_no: Token_Source | undefined;
 
   tokenizer.skipWhitespacesNewlines();
 
@@ -59,8 +59,8 @@ export function parse_flow_data_item_condition(tokenizer: Tokenizer, latest_toke
   }
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return {
     yes,

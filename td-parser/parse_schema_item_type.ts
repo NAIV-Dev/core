@@ -74,8 +74,8 @@ export function parse_schema_item_type_normal(tokenizer: Tokenizer, latest_token
   }
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return {
     type,
@@ -133,8 +133,8 @@ export function parse_schema_item_type_inline_schema(tokenizer: Tokenizer, lates
   }
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return {
     type,

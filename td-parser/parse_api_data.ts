@@ -3,7 +3,6 @@ import { Tokenizer } from "./create-tokenizer";
 import { AST_SchemaItem } from "./parse_schema_item";
 import { parse_schema_data } from "./parse_schema_data";
 import { AST_APIReturnType, parse_api_data_return_type } from "./parse_api_data_return_type";
-import { AST_SchemaItemType } from "./parse_schema_item_type";
 import { AST_Token_Source, Token_Source } from "./parser-utility";
 
 export interface AST_APIData {
@@ -148,8 +147,8 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): AST_A
   }
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return {
     alias,

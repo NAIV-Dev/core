@@ -94,8 +94,8 @@ export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: T
   }
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return {
     type: type!,

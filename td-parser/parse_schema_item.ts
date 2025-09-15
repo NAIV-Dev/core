@@ -76,8 +76,8 @@ export function parse_schema_item(tokenizer: Tokenizer, latest_token: Token, con
   }
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return {
     key,

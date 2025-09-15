@@ -47,8 +47,8 @@ export function parse_schema(tokenizer: Tokenizer, latest_token: Token, config?:
   const items: AST_SchemaItem[] = parse_schema_data(tokenizer, l, config?.parse_schema_data_config);
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return {
     name,

@@ -87,8 +87,8 @@ export function parse_table_field_type(tokenizer: Tokenizer, latest_token: Token
   }
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return {
     type: type!,
@@ -179,8 +179,8 @@ function parse_table_field_type_param(tokenizer: Tokenizer, latest_token: Token)
   }
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return [param1, param2];
 }
@@ -211,8 +211,8 @@ function parse_table_field_type_subtype(tokenizer: Tokenizer, latest_token: Toke
     throw new Error(`${l!.line},${l!.col}: Unexpected token ${l!.type} with value: "${l!.value}"`);
   }
 
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return l.value;
 }
@@ -278,8 +278,8 @@ function parse_table_field_type_attribute(tokenizer: Tokenizer, latest_token: To
   }
 
   l = tokenizer.peek();
-  _all.to_line = l!.line;
-  _all.to_col = l!.col;
+  _all.to_line = l?.line ?? 0;
+  _all.to_col = l?.col ?? 0;
 
   return {
     key,
