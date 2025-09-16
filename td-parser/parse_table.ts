@@ -6,7 +6,7 @@ import { AST_Token_Source, Token_Source } from "./parser-utility";
 export interface AST_Table {
   name: string
   fields: AST_TableField[]
-  _source?: {
+  _source: {
     _all: AST_Token_Source
     name: Token_Source
     fields: Token_Source
@@ -33,6 +33,10 @@ export function parse_table(tokenizer: Tokenizer, latest_token: Token): AST_Tabl
   }
 
   const name: string = l!.value;
+  source_name = {
+    line: l!.line,
+    col: l!.col
+  };
   tokenizer.skipWhitespacesNewlines();
   while (l = tokenizer.next()) {
     if (l.type === 'lbrack') break;

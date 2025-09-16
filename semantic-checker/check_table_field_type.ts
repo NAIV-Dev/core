@@ -1,0 +1,103 @@
+import { AST_Table } from "../td-parser/parse_table";
+import { AST_TableField } from "../td-parser/parse_table_field";
+import { AST_Result } from "../td-parser/parser";
+import { NVResult } from "./checker";
+
+export interface NVTableFieldType {
+  type: string
+  subtype?: string
+  param1?: number
+  param2?: number
+  // attributes?: AST_TableFieldTypeAttribute[]
+}
+
+export function check_table_field_type(field: AST_TableField, item: AST_Table, ast_result: AST_Result, result: NVResult): NVTableFieldType {
+  let type: string = field.type.type;
+  let subtype: string | undefined;
+  let param1: number | undefined;
+  let param2: number | undefined;
+
+  switch (type) {
+    case 'enum':
+      if (!field.type.subtype) {
+        throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: missing enum name. Enum type must have enum name, e.g.: enum.MyEnum`);
+      }
+      let enum_exist = false;
+      for (const e of result.list_enum) {
+        enum_exist ||= field.type.subtype == e.name;
+        if (enum_exist) break;
+      }
+      if (!enum_exist) {
+        throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: enum "${field.type.subtype}" is undefined`);
+      }
+      subtype = field.type.subtype;
+      break;
+    case 'bigint':
+    case 'int8':
+    case 'bigserial':
+    case 'serial8':
+    case 'boolean':
+    case 'bool':
+    case 'box':
+    case 'bytea':
+    case 'cidr':
+    case 'circle':
+    case 'date':
+    case 'float':
+    case 'float8':
+    case 'inet':
+    case 'integer':
+    case 'int':
+    case 'int4':
+    case 'json':
+    case 'jsonb':
+    case 'line':
+    case 'lseg':
+    case 'macaddr':
+    case 'macaddr8':
+    case 'money':
+    case 'path':
+    case 'pg_lsn':
+    case 'pg_snapshot':
+    case 'point':
+    case 'polygon':
+    case 'real':
+    case 'float4':
+    case 'smallint':
+    case 'int2':
+    case 'smallserial':
+    case 'serial2':
+    case 'serial':
+    case 'serial4':
+    case 'text':
+    case 'timetz':
+    case 'timestamptz':
+    case 'tsquery':
+    case 'tsvector':
+    case 'txid_snapshot':
+    case 'uuid':
+    case 'xml':
+      break;
+    case 'bit':
+    case 'varbit':
+    case 'char':
+    case 'varchar':
+    case 'time':
+    case 'timestamp':
+      // one parameter or none
+      param1 = field.type.param1;
+      break;
+    case 'numeric':
+    case 'decimal':
+      // two parameters or none
+      const has_param1 = field.type.param1 !== undefined ? 1 : 0;
+      const has_param2 = field.type.param2 !== undefined ? 1 : 0;
+      if (has_param1 ^ has_param2) {
+        throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: type "${type}" require 0 or 2 parameters`);
+      }
+      param1 = field.type.param1;
+      param2 = field.type.param2;
+      break;
+  }
+  return { type, subtype, param1, param2 };
+}
