@@ -13,7 +13,7 @@ enum UserTypex {
 }
 
 table Product {
-  aa time(0)
+  aa User.idx
   zz enum.UserType
   id bigint
   _1name varchar(500)
@@ -23,7 +23,7 @@ table Product {
   type enum.UserType pk inc
 }
 
-table Producst {
+table User {
   id bigint pk inc
 }
 

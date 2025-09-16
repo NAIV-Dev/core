@@ -98,6 +98,38 @@ export function check_table_field_type(field: AST_TableField, item: AST_Table, a
       param1 = field.type.param1;
       param2 = field.type.param2;
       break;
+    default:
+      // must be table relation
+      if (!field.type.subtype) {
+        throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: unsupported type "${type}"`);
+      }
+
+      // search on processed table
+      const ref_table = result.list_table.find(t => t.name == type);
+      if (ref_table) {
+        const ref_field = ref_table.fields.find(f => f.column_name == field.type.subtype);
+        if (ref_field) {
+          subtype = field.type.subtype;
+          break;
+        }
+        throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: foreign key "${field.type.subtype}" is not defined on table "${type}"`);
+      } else {
+
+        // search on unprocessed table
+        const f_ref_table = ast_result.list_table.find(t => t.name == type);
+        if (f_ref_table) {
+          const f_ref_field = f_ref_table.fields.find(f => f.column_name == field.type.subtype);
+          if (f_ref_field) {
+            subtype = field.type.subtype;
+            break;
+          }
+          throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: foreign key "${field.type.subtype}" is not defined on table "${type}"`);
+        }
+      }
+      throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: table "${type}" is undefined`);
   }
+
+  // TODO: add attributes
+  
   return { type, subtype, param1, param2 };
 }
