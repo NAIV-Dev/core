@@ -11,7 +11,7 @@ import { AST_Flow, parse_flow } from "./parse_flow";
 import { AST_Cron, parse_cron } from "./parse_cron";
 import { AST_Trigger, parse_trigger } from "./parse_trigger";
 
-interface AST_Result {
+export interface AST_Result {
   list_enum: AST_Enum[]
   list_table: AST_Table[]
   list_schema: AST_Schema[]
@@ -79,7 +79,10 @@ function main(filename: string) {
   }
   const code = fs.readFileSync(filename, 'utf-8');
 
-  console.log(JSON.stringify(top_down_parser(code), null, 2));
+  console.time('parsing');
+  top_down_parser(code);
+  // console.log(JSON.stringify(top_down_parser(code), null, 2));
+  console.timeEnd('parsing');
   console.log('------- finish --------');
 }
 
