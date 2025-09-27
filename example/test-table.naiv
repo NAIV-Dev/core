@@ -3,3 +3,5 @@ table User {
   fullname varchar(500) default=""
   address text
 }
+
+harga_avg_per_malam

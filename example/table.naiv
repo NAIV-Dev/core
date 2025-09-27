@@ -1,7 +1,45 @@
 
 table Product {
   id bigint pk inc notnull
+  id_user User.id notnull
   name varchar(500) notnull
-  price decimal(15, 2) notnull default=7000
+  price decimal(15,2) notnull default=700
   created_at timestamp default="NOW()"
+}
+
+table User {
+  id bigint pk inc notnull
+  id_role Role.id
+  fullname varchar(500)
+}
+
+table Role {
+  id bigint pk inc notnull
+}
+
+table ProductDetail {
+  id bigint pk inc
+  id_product Product.id notnull
+  id_user User.id
+}
+
+table UserDetailData {
+  id bigint pk inc notnull
+  id_user User.id
+  data text
+  created_at timestamp
+}
+
+table ProductVariant {
+  id bigint pk inc notnull
+  id_product Product.id
+  variant varchar(500)
+  description text
+  created_at timestamp
+}
+
+table Transaction {
+  id bigint pk inc notnull
+  id_product Product.id notnull
+  id_user User.id notnull
 }

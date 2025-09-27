@@ -22,7 +22,7 @@ function main(filename: string) {
   console.log("------- finish --------");
 }
 
-let filename = process.argv[2];
-if (filename) {
-  main(path.resolve(cwd(), filename));
-}
+// let filename = process.argv[2];
+// if (filename) {
+//   main(path.resolve(cwd(), filename));
+// }

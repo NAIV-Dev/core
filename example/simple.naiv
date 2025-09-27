@@ -1,6 +1,6 @@
 enum UserType {
   Regular
-  VIP
+  VIPs
   VVIP
 }
 

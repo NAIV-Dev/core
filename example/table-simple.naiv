@@ -1,7 +1,7 @@
 enum UserType {
   Regular
   VIP 
-  VVIP
+  VVIP297
 }
 
 table Product {

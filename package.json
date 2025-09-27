@@ -1,7 +1,14 @@
 {
-  "name": "naiv-core",
-  "version": "1.0.0",
-  "main": "index.js",
+  "name": "@naiv/core",
+  "version": "0.0.4",
+  "main": "build/index.js",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "build",
+    "package.json"
+  ],
   "scripts": {
     "build": "rm -rf build && tsc",
     "compile-enum": "nearleyc ./lexpar/grammar/enum/enum.ne -o ./lexpar/grammar/enum/enum.js",

@@ -1,0 +1,94 @@
+enum JenisIdentitas {
+  KTP
+  SIM
+  PASPOR
+}
+
+table User {
+  id bigint pk notnull inc
+  fullname varchar(200) notnull
+  email varchar(200) notnull
+  password varchar(200) notnull
+  jenis enum.JenisIdentitas notnull
+  nomor_identitas varchar(100) notnull
+  created_at timestamp notnull
+}
+
+enum JenisCIO {
+  IN
+  OUT
+}
+
+table CheckInOut {
+  id bigint pk inc notnull
+  id_item_penjualan ItemPenjualan.id notnull
+  jenis enum.JenisCIO notnull
+  nama_tamu varchar(200) notnull
+  jenis_identitas enum.JenisIdentitas notnull
+  foto_identitas varchar(100) notnull
+  created_at timestamp notnull
+}
+
+table Penjualan {
+  id bigint pk notnull inc
+  id_user User.id notnull
+  total bigint notnull
+  pajak bigint notnull
+  created_at timestamp notnull
+}
+
+table ItemPenjualan {
+  id bigint pk notnull inc
+  id_penjualan Penjualan.id notnull
+  id_kamar Kamar.id notnull
+  kode_pemesanan varchar(50) notnull
+  nama_tamu varchar(200) notnull
+  tanggal_mulai date notnull
+  total_malam int notnull
+
+
+  tanggal_selesai date notnull
+  harga_avg_per_malam bigint notnull
+}
+
+table KelasKamar {
+  id bigint pk notnull inc
+  kelas varchar(200) notnull
+  slug varchar(200) notnull
+  luas float notnull
+  is_smoking_room boolean notnull
+  jumlah_tamu_maksimal int notnull
+  created_at timestamp notnull
+}
+table JenisFasilitasKamar {
+  id bigint pk notnull inc
+  label varchar(200) notnull
+  icon_url varchar(200) 
+}
+table FasilitasKamar {
+  id bigint pk notnull inc
+  id_kelas_kamar KelasKamar.id notnull
+  id_jenis_fasilitas_kamar JenisFasilitasKamar.id notnull
+  includes_in_room boolean default=true
+  harga bigint notnull default=0
+  data varchar(500) 
+}
+table FotoKelasKamar {
+  id bigint pk notnull inc
+  id_kelas_kamar KelasKamar.id notnull
+  imgurl varchar(200) notnull
+  created_at timestamp notnull
+}
+table Kamar {
+  id bigint pk notnull inc
+  id_kelas_kamar KelasKamar.id notnull
+  nomor varchar(200) notnull
+  created_at timestamp notnull
+}
+table HargaKamar {
+  id bigint pk notnull inc
+  id_kelas_kamar KelasKamar.id notnull
+  tanggal date 
+  harga bigint notnull
+  created_at timestamp notnull
+}
