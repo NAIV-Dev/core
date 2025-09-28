@@ -12,6 +12,7 @@ export interface AST_SchemaItemType {
   required?: boolean
   array_dimension?: number
   _source: {
+    filename?: string
     _all: AST_Token_Source
     type: Token_Source
     type_native?: Token_Source
@@ -22,7 +23,11 @@ export interface AST_SchemaItemType {
   }
 }
 
-export function parse_schema_item_type_normal(tokenizer: Tokenizer, latest_token: Token): AST_SchemaItemType {
+export interface ParseSchemaItemTypeNormalConfiguration {
+  filename?: string
+}
+
+export function parse_schema_item_type_normal(tokenizer: Tokenizer, latest_token: Token, config?: ParseSchemaItemTypeNormalConfiguration): AST_SchemaItemType {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -83,6 +88,7 @@ export function parse_schema_item_type_normal(tokenizer: Tokenizer, latest_token
     subtype_native,
     required,
     _source: {
+      filename: config?.filename,
       _all,
       type: source_type,
       type_native: source_type_native,
@@ -92,7 +98,11 @@ export function parse_schema_item_type_normal(tokenizer: Tokenizer, latest_token
   };
 }
 
-export function parse_schema_item_type_inline_schema(tokenizer: Tokenizer, latest_token: Token): AST_SchemaItemType {
+export interface ParseSchemaItemTypeInlineConfiguration {
+  filename?: string
+}
+
+export function parse_schema_item_type_inline_schema(tokenizer: Tokenizer, latest_token: Token, config?: ParseSchemaItemTypeInlineConfiguration): AST_SchemaItemType {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -112,7 +122,7 @@ export function parse_schema_item_type_inline_schema(tokenizer: Tokenizer, lates
 
   while (l = tokenizer.peek()) {
     if (l.type === 'lbrack') {
-      type_inline_schema = parse_schema_data(tokenizer, l);
+      type_inline_schema = parse_schema_data(tokenizer, l, { parse_schema_item_config: { filename: config?.filename } });
       continue;
     }
     if (l.type === 'whitespace') {
@@ -141,6 +151,7 @@ export function parse_schema_item_type_inline_schema(tokenizer: Tokenizer, lates
     type_inline_schema,
     required,
     _source: {
+      filename: config?.filename,
       _all,
       type: source_type,
       type_inline_schema: source_type_inline_schema,

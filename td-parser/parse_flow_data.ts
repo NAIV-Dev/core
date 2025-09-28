@@ -1,8 +1,12 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { AST_FlowItem, parse_flow_data_item } from "./parse_flow_data_item";
+import { AST_FlowItem, parse_flow_data_item, ParseFlowDataItemConfiguration } from "./parse_flow_data_item";
 
-export function parse_flow_data(tokenizer: Tokenizer, latest_token: Token): AST_FlowItem[] {
+export interface ParseFlowDataConfiguration {
+  parse_flow_data_item_config?: ParseFlowDataItemConfiguration
+}
+
+export function parse_flow_data(tokenizer: Tokenizer, latest_token: Token, config?: ParseFlowDataConfiguration): AST_FlowItem[] {
   let l: Token | undefined = latest_token;
 
   const items: AST_FlowItem[] = [];
@@ -20,7 +24,7 @@ export function parse_flow_data(tokenizer: Tokenizer, latest_token: Token): AST_
       break;
     }
     if (l.type === 'variable' || l.type === 'number') {
-      const item: AST_FlowItem = parse_flow_data_item(tokenizer, l);
+      const item: AST_FlowItem = parse_flow_data_item(tokenizer, l, config?.parse_flow_data_item_config);
       if (item) {
         items.push(item);
       }

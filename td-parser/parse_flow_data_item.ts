@@ -10,6 +10,7 @@ export interface AST_FlowItem {
   goto_destination_id?: number
   condition_flow?: AST_FlowItemCondition
   _source: {
+    filename?: string
     _all: AST_Token_Source
     id?: Token_Source
     type: Token_Source
@@ -19,7 +20,11 @@ export interface AST_FlowItem {
   }
 }
 
-export function parse_flow_data_item(tokenizer: Tokenizer, latest_token: Token): AST_FlowItem {
+export interface ParseFlowDataItemConfiguration {
+  filename?: string
+}
+
+export function parse_flow_data_item(tokenizer: Tokenizer, latest_token: Token, config?: ParseFlowDataItemConfiguration): AST_FlowItem {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -93,7 +98,7 @@ export function parse_flow_data_item(tokenizer: Tokenizer, latest_token: Token):
 
   let condition_flow: AST_FlowItemCondition | undefined;
   if (type === 'condition') {
-    condition_flow = parse_flow_data_item_condition(tokenizer, l!);
+    condition_flow = parse_flow_data_item_condition(tokenizer, l!, { filename: config?.filename });
   }
 
   l = tokenizer.peek();
@@ -107,6 +112,7 @@ export function parse_flow_data_item(tokenizer: Tokenizer, latest_token: Token):
     goto_destination_id,
     condition_flow,
     _source: {
+      filename: config?.filename,
       _all,
       id: source_id,
       type: source_type,

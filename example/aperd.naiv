@@ -1,0 +1,126 @@
+table User {
+  id bigint pk notnull inc
+  name varchar(200) notnull
+  email varchar(200) notnull
+  password text notnull
+  kyc_status enum.KYCStatus notnull default=NotVerified
+}
+
+enum KYCStatus {
+  NotVerified
+  Pending
+  Verified
+}
+
+table MutualFund {
+  id bigint pk notnull inc
+  name varchar(200) notnull
+  description text notnull
+  type varchar(100) notnull
+  risk_level enum.RiskLevel notnull
+  minimum_investment numeric notnull
+}
+
+enum RiskLevel {
+  Low
+  Medium
+  High
+}
+
+table InvestmentManager {
+  id bigint pk notnull inc
+  name varchar(200) notnull
+  bio text
+  experience_years int notnull
+}
+
+table NAVHistory {
+  id bigint pk notnull inc
+  id_mutual_fund MutualFund.id notnull
+  nav numeric notnull
+  date date notnull
+}
+
+table AUMHistory {
+  id bigint pk notnull inc
+  id_mutual_fund MutualFund.id notnull
+  aum numeric notnull
+  date date notnull
+}
+
+table Subscription {
+  id bigint pk notnull inc
+  id_user User.id notnull
+  id_mutual_fund MutualFund.id notnull
+  amount numeric notnull
+  date_subscribed date notnull
+}
+
+table Redemption {
+  id bigint pk notnull inc
+  id_user User.id notnull
+  id_mutual_fund MutualFund.id notnull
+  amount numeric notnull
+  date_redeemed date notnull
+}
+
+table Switching {
+  id bigint pk notnull inc
+  id_user User.id notnull
+  id_from_mutual_fund MutualFund.id notnull
+  id_to_mutual_fund MutualFund.id notnull
+  amount numeric notnull
+  date_switched date notnull
+}
+
+table Cart {
+  id bigint pk notnull inc
+  id_user User.id notnull
+  id_mutual_fund MutualFund.id notnull
+  amount numeric notnull
+}
+
+table Checkout {
+  id bigint pk notnull inc
+  id_user User.id notnull
+  id_cart Cart.id notnull
+  total_amount numeric notnull
+  payment_status enum.PaymentStatus notnull default=Pending
+}
+
+enum PaymentStatus {
+  Pending
+  Success
+  Failed
+}
+
+table Administrator {
+  id bigint pk notnull inc
+  name varchar(200) notnull
+  email varchar(200) notnull
+  password text notnull
+  role enum.AdminRole notnull
+}
+
+enum AdminRole {
+  SuperAdmin
+  Manager
+  Support
+}
+
+table KYCData {
+  id bigint pk notnull inc
+  id_user User.id notnull
+  identification_type varchar(100) notnull
+  identification_number varchar(100) notnull
+  address text notnull
+}
+
+table FullUserData {
+  id bigint pk notnull inc
+  id_user User.id notnull
+  phone_number varchar(20)
+  date_of_birth date notnull
+  occupation varchar(100)
+  income numeric
+}

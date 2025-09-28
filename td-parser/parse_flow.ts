@@ -1,6 +1,6 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { parse_flow_data } from "./parse_flow_data";
+import { parse_flow_data, ParseFlowDataConfiguration } from "./parse_flow_data";
 import { AST_FlowItem } from "./parse_flow_data_item";
 import { AST_Token_Source, Token_Source } from "./parser-utility";
 
@@ -8,13 +8,18 @@ export interface AST_Flow {
   name: string
   items: AST_FlowItem[]
   _source: {
+    filename?: string
     _all: AST_Token_Source
     name: Token_Source
     items: Token_Source
   }
 }
 
-export function parse_flow(tokenizer: Tokenizer, latest_token: Token): AST_Flow {
+export interface ParseFlowConfiguration {
+  parse_flow_data_config?: ParseFlowDataConfiguration
+}
+
+export function parse_flow(tokenizer: Tokenizer, latest_token: Token, config?: ParseFlowConfiguration): AST_Flow {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -40,7 +45,7 @@ export function parse_flow(tokenizer: Tokenizer, latest_token: Token): AST_Flow 
     throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
   }
 
-  const items: AST_FlowItem[] = parse_flow_data(tokenizer, l);
+  const items: AST_FlowItem[] = parse_flow_data(tokenizer, l, config?.parse_flow_data_config);
 
   l = tokenizer.peek();
   _all.to_line = l?.line ?? 0;
@@ -50,6 +55,7 @@ export function parse_flow(tokenizer: Tokenizer, latest_token: Token): AST_Flow 
     name,
     items,
     _source: {
+      filename: config?.parse_flow_data_config?.parse_flow_data_item_config?.filename,
       _all,
       name: source_name,
       items: source_items

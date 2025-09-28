@@ -7,13 +7,18 @@ export interface AST_APIReturnType {
   kind: 'stream' | 'normal'
   type: AST_SchemaItemType
   _source: {
+    filename?: string
     _all: AST_Token_Source
     kind: Token_Source
     type: Token_Source
   }
 }
 
-export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: Token): AST_APIReturnType | undefined {
+export interface ParseAPIDataReturnTypeConfiguration {
+  filename?: string
+}
+
+export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: Token, config?: ParseAPIDataReturnTypeConfiguration): AST_APIReturnType | undefined {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -73,7 +78,7 @@ export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: T
         line: l.line,
         col: l.col,
       };
-      type = parse_schema_item_type_normal(tokenizer, l);
+      type = parse_schema_item_type_normal(tokenizer, l, { filename: config?.filename });
       if (array_dimension > 0) {
         type.array_dimension = array_dimension;
       }
@@ -84,7 +89,7 @@ export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: T
         line: l.line,
         col: l.col,
       };
-      type = parse_schema_item_type_inline_schema(tokenizer, l);
+      type = parse_schema_item_type_inline_schema(tokenizer, l, { filename: config?.filename });
       if (array_dimension > 0) {
         type.array_dimension = array_dimension;
       }
@@ -101,6 +106,7 @@ export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: T
     type: type!,
     kind,
     _source: {
+      filename: config?.filename,
       _all,
       type: source_type,
       kind: source_kind,

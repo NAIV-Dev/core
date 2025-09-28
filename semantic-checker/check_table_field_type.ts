@@ -4,11 +4,16 @@ import { AST_Result } from "../td-parser/parser";
 import { NVResult } from "./checker";
 
 export interface NVTableFieldType {
+  kind: 'native' | 'relation' | 'enum'
   type: string
   subtype?: string
   param1?: number
   param2?: number
-  // attributes?: AST_TableFieldTypeAttribute[]
+  default_value?: number | string | boolean
+  primary_key: boolean
+  unique: boolean
+  autoincrement: boolean
+  nullable: boolean
 }
 
 export function check_table_field_type(field: AST_TableField, item: AST_Table, ast_result: AST_Result, result: NVResult): NVTableFieldType {
@@ -16,11 +21,12 @@ export function check_table_field_type(field: AST_TableField, item: AST_Table, a
   let subtype: string | undefined;
   let param1: number | undefined;
   let param2: number | undefined;
+  let kind: 'native' | 'relation' | 'enum' = 'native';
 
   switch (type) {
     case 'enum':
       if (!field.type.subtype) {
-        throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: missing enum name. Enum type must have enum name, e.g.: enum.MyEnum`);
+        throw new Error(`file '${item._source.filename}' line ${field._source.type.line} col ${field._source.type.col}: missing enum name. Enum type must have enum name, e.g.: enum.MyEnum`);
       }
       let enum_exist = false;
       for (const e of result.list_enum) {
@@ -28,9 +34,10 @@ export function check_table_field_type(field: AST_TableField, item: AST_Table, a
         if (enum_exist) break;
       }
       if (!enum_exist) {
-        throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: enum "${field.type.subtype}" is undefined`);
+        throw new Error(`file '${item._source.filename}' line ${field._source.type.line} col ${field._source.type.col}: enum "${field.type.subtype}" is undefined`);
       }
       subtype = field.type.subtype;
+      kind = 'enum';
       break;
     case 'bigint':
     case 'int8':
@@ -93,7 +100,7 @@ export function check_table_field_type(field: AST_TableField, item: AST_Table, a
       const has_param1 = field.type.param1 !== undefined ? 1 : 0;
       const has_param2 = field.type.param2 !== undefined ? 1 : 0;
       if (has_param1 ^ has_param2) {
-        throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: type "${type}" require 0 or 2 parameters`);
+        throw new Error(`file '${item._source.filename}' line ${field._source.type.line} col ${field._source.type.col}: type "${type}" require 0 or 2 parameters`);
       }
       param1 = field.type.param1;
       param2 = field.type.param2;
@@ -101,8 +108,10 @@ export function check_table_field_type(field: AST_TableField, item: AST_Table, a
     default:
       // must be table relation
       if (!field.type.subtype) {
-        throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: unsupported type "${type}"`);
+        throw new Error(`file '${item._source.filename}' line ${field._source.type.line} col ${field._source.type.col}: unsupported type "${type}"`);
       }
+
+      kind = 'relation';
 
       // search on processed table
       const ref_table = result.list_table.find(t => t.name == type);
@@ -112,7 +121,7 @@ export function check_table_field_type(field: AST_TableField, item: AST_Table, a
           subtype = field.type.subtype;
           break;
         }
-        throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: foreign key "${field.type.subtype}" is not defined on table "${type}"`);
+        throw new Error(`file '${item._source.filename}' line ${field._source.type.line} col ${field._source.type.col}: foreign key "${field.type.subtype}" is not defined on table "${type}"`);
       } else {
 
         // search on unprocessed table
@@ -123,13 +132,17 @@ export function check_table_field_type(field: AST_TableField, item: AST_Table, a
             subtype = field.type.subtype;
             break;
           }
-          throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: foreign key "${field.type.subtype}" is not defined on table "${type}"`);
+          throw new Error(`file '${item._source.filename}' line ${field._source.type.line} col ${field._source.type.col}: foreign key "${field.type.subtype}" is not defined on table "${type}"`);
         }
       }
-      throw new Error(`line ${field._source.type.line} col ${field._source.type.col}: table "${type}" is undefined`);
+      throw new Error(`file '${item._source.filename}' line ${field._source.type.line} col ${field._source.type.col}: table "${type}" is undefined`);
   }
 
-  // TODO: add attributes
+  const default_value = field.type.attributes?.find(attr => attr.key == 'default')?.value;
+  const primary_key = Boolean(field.type.attributes?.find(attr => attr.key == 'pk' || attr.key == 'primary-key')?.value);
+  const unique = Boolean(field.type.attributes?.find(attr => attr.key == 'uniq' || attr.key == 'unique')?.value);
+  const autoincrement = Boolean(field.type.attributes?.find(attr => attr.key == 'inc' || attr.key == 'increment' || attr.key == 'autoincrement')?.value);
+  const nullable = !Boolean(field.type.attributes?.find(attr => attr.key == 'notnull')?.value);
   
-  return { type, subtype, param1, param2 };
+  return { kind, type, subtype, param1, param2, default_value, primary_key, unique, autoincrement, nullable };
 }

@@ -13,7 +13,7 @@ export function check_table_field(field: AST_TableField, fields: NVTableField[],
   const column_name: string = field.column_name;
   for (const _field of item.fields) {
     if (_field.column_name == column_name) {
-      throw new Error(`line ${item._source.name.line} col ${item._source.name.col}: duplicate column name "${column_name}" declaration on line ${_field._source.column_name.line} col ${_field._source.column_name.col}`);
+      throw new Error(`file '${item._source.filename}' line ${item._source.name.line} col ${item._source.name.col}: duplicate column name "${column_name}" declaration on file '${_field._source.filename}' line ${_field._source.column_name.line} col ${_field._source.column_name.col}`);
     }
   }
   const type: NVTableFieldType = check_table_field_type(field, item, ast_result, result);

@@ -7,6 +7,7 @@ export interface AST_SchemaItem {
   key: string
   type: AST_SchemaItemType
   _source: {
+    filename?: string
     _all: AST_Token_Source
     key: Token_Source
     type: Token_Source
@@ -14,6 +15,8 @@ export interface AST_SchemaItem {
 }
 
 export interface ParseSchemaItemConfiguration {
+  filename?: string
+  
   // only parse native type and throws error when inline schema found
   error_on_inline_schema?: boolean
 }
@@ -83,6 +86,7 @@ export function parse_schema_item(tokenizer: Tokenizer, latest_token: Token, con
     key,
     type: type!,
     _source: {
+      filename: config?.filename,
       _all,
       key: source_key,
       type: source_type

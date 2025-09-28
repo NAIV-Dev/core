@@ -9,6 +9,7 @@ export interface AST_Trigger {
   entity_name: string
   description: string
   _source: {
+    filename?: string
     _all: AST_Token_Source
     type: Token_Source
     event: Token_Source
@@ -17,7 +18,11 @@ export interface AST_Trigger {
   }
 }
 
-export function parse_trigger(tokenizer: Tokenizer, latest_token: Token): AST_Trigger {
+export interface ParseTriggerConfiguration {
+  filename?: string
+}
+
+export function parse_trigger(tokenizer: Tokenizer, latest_token: Token, config?: ParseTriggerConfiguration): AST_Trigger {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -123,7 +128,7 @@ export function parse_trigger(tokenizer: Tokenizer, latest_token: Token): AST_Tr
           if (l?.type !== 'slash') {
             throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
           }
-          entity_name = `${entity_name} ${parse_api_url_path(tokenizer, l)}`;
+          entity_name = `${entity_name} ${parse_api_url_path(tokenizer, l, { filename: config?.filename })}`;
           break;
       }
       break;
@@ -164,6 +169,7 @@ export function parse_trigger(tokenizer: Tokenizer, latest_token: Token): AST_Tr
     entity_name,
     description: description.trim(),
     _source: {
+      filename: config?.filename,
       _all,
       type: source_type,
       event: source_event,

@@ -1,19 +1,25 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { AST_TableFieldType, parse_table_field_type } from "./parse_table_field_type";
+import { AST_TableFieldType, parse_table_field_type, ParseTableFieldTypeConfiguration } from "./parse_table_field_type";
 import { AST_Token_Source, Token_Source } from "./parser-utility";
+import { ParseTableConfiguration } from "./parse_table";
 
 export interface AST_TableField {
   column_name: string
   type: AST_TableFieldType
   _source: {
+    filename?: string
     _all: AST_Token_Source
     column_name: Token_Source
     type: Token_Source
   }
 }
 
-export function parse_table_field(tokenizer: Tokenizer, latest_token: Token): AST_TableField | undefined {
+export interface ParseTableFieldConfiguration {
+  parse_table_field_type_config?: ParseTableFieldTypeConfiguration
+}
+
+export function parse_table_field(tokenizer: Tokenizer, latest_token: Token, config?: ParseTableFieldConfiguration): AST_TableField | undefined {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -44,7 +50,7 @@ export function parse_table_field(tokenizer: Tokenizer, latest_token: Token): AS
       if (type) {
         throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
       }
-      type = parse_table_field_type(tokenizer, l);
+      type = parse_table_field_type(tokenizer, l, config?.parse_table_field_type_config);
       continue;
     }
     throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
@@ -58,6 +64,7 @@ export function parse_table_field(tokenizer: Tokenizer, latest_token: Token): AS
     column_name,
     type: type!,
     _source: {
+      filename: config?.parse_table_field_type_config?.filename,
       _all,
       column_name: source_column_name,
       type: source_type

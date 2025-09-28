@@ -6,13 +6,18 @@ export interface AST_Enum {
   name: string
   items: string[]
   _source: {
+    filename?: string
     _all: AST_Token_Source
     name: Token_Source
     items: Token_Source
   }
 }
 
-export function parse_enum(tokenizer: Tokenizer, latest_token: Token): AST_Enum {
+export interface ParseEnumConfiguration {
+  filename?: string
+}
+
+export function parse_enum(tokenizer: Tokenizer, latest_token: Token, config?: ParseEnumConfiguration): AST_Enum {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -65,6 +70,7 @@ export function parse_enum(tokenizer: Tokenizer, latest_token: Token): AST_Enum 
     name,
     items,
     _source: {
+      filename: config?.filename,
       _all,
       name: source_name,
       items: source_items

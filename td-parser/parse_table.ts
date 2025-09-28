@@ -1,5 +1,5 @@
 import { Token } from "moo";
-import { AST_TableField, parse_table_field } from "./parse_table_field";
+import { AST_TableField, parse_table_field, ParseTableFieldConfiguration } from "./parse_table_field";
 import { Tokenizer } from "./create-tokenizer";
 import { AST_Token_Source, Token_Source } from "./parser-utility";
 
@@ -7,13 +7,18 @@ export interface AST_Table {
   name: string
   fields: AST_TableField[]
   _source: {
+    filename?: string
     _all: AST_Token_Source
     name: Token_Source
     fields: Token_Source
   }
 }
 
-export function parse_table(tokenizer: Tokenizer, latest_token: Token): AST_Table {
+export interface ParseTableConfiguration {
+  parse_table_field_config?: ParseTableFieldConfiguration
+}
+
+export function parse_table(tokenizer: Tokenizer, latest_token: Token, config?: ParseTableConfiguration): AST_Table {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -54,7 +59,7 @@ export function parse_table(tokenizer: Tokenizer, latest_token: Token): AST_Tabl
       break;
     };
     if (l.type === 'variable') {
-      const field: AST_TableField | undefined = parse_table_field(tokenizer, l);
+      const field: AST_TableField | undefined = parse_table_field(tokenizer, l, config?.parse_table_field_config);
       if (field) {
         fields.push(field);
       }
@@ -71,6 +76,7 @@ export function parse_table(tokenizer: Tokenizer, latest_token: Token): AST_Tabl
     name,
     fields,
     _source: {
+      filename: config?.parse_table_field_config?.parse_table_field_type_config?.filename,
       _all,
       name: source_name,
       fields: source_fields

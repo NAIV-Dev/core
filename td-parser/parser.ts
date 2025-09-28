@@ -21,7 +21,7 @@ export interface AST_Result {
   list_trigger: AST_Trigger[]
 }
 
-export function top_down_parser(code: string): AST_Result {
+export function top_down_parser(code: string, filename?: string): AST_Result {
   let result: AST_Result = {
     list_enum: [],
     list_table: [],
@@ -41,25 +41,25 @@ export function top_down_parser(code: string): AST_Result {
     if (l.type === 'variable') {
       switch (l.value) {
         case 'enum':
-          result.list_enum.push(parse_enum(tokenizer, l));
+          result.list_enum.push(parse_enum(tokenizer, l, { filename }));
           break;
         case 'table':
-          result.list_table.push(parse_table(tokenizer, l));
+          result.list_table.push(parse_table(tokenizer, l, { parse_table_field_config: { parse_table_field_type_config: { filename } } }));
           break;
         case 'schema':
-          result.list_schema.push(parse_schema(tokenizer, l));
+          result.list_schema.push(parse_schema(tokenizer, l, { parse_schema_data_config: { parse_schema_item_config: { filename } } }));
           break;
         case 'api':
-          result.list_api.push(parse_api(tokenizer, l));
+          result.list_api.push(parse_api(tokenizer, l, { parse_api_data_config: { filename } }));
           break;
         case 'flow':
-          result.list_flow.push(parse_flow(tokenizer, l));
+          result.list_flow.push(parse_flow(tokenizer, l, { parse_flow_data_config: { parse_flow_data_item_config: { filename } } }));
           break;
         case 'cron':
-          result.list_cron.push(parse_cron(tokenizer, l));
+          result.list_cron.push(parse_cron(tokenizer, l, { filename }));
           break;
         case 'trigger':
-          result.list_trigger.push(parse_trigger(tokenizer, l));
+          result.list_trigger.push(parse_trigger(tokenizer, l, { filename }));
           break;
         case 'blueprint':
           break;

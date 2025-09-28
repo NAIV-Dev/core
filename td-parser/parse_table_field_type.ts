@@ -9,6 +9,7 @@ export interface AST_TableFieldType {
   param2?: number
   attributes?: AST_TableFieldTypeAttribute[]
   _source: {
+    filename?: string
     _all: AST_Token_Source
     type: Token_Source
     subtype?: Token_Source
@@ -18,7 +19,11 @@ export interface AST_TableFieldType {
   }
 }
 
-export function parse_table_field_type(tokenizer: Tokenizer, latest_token: Token): AST_TableFieldType {
+export interface ParseTableFieldTypeConfiguration {
+  filename?: string
+}
+
+export function parse_table_field_type(tokenizer: Tokenizer, latest_token: Token, config?: ParseTableFieldTypeConfiguration): AST_TableFieldType {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -46,7 +51,7 @@ export function parse_table_field_type(tokenizer: Tokenizer, latest_token: Token
         if (!attributes) {
           attributes = [];
         }
-        attributes.push(parse_table_field_type_attribute(tokenizer, l));
+        attributes.push(parse_table_field_type_attribute(tokenizer, l, { filename: config?.filename }));
         continue;
       }
       type = l.value;
@@ -97,6 +102,7 @@ export function parse_table_field_type(tokenizer: Tokenizer, latest_token: Token
     subtype,
     attributes,
     _source: {
+      filename: config?.filename,
       _all,
       type: source_type,
       param1: source_param1,
@@ -219,9 +225,10 @@ function parse_table_field_type_subtype(tokenizer: Tokenizer, latest_token: Toke
 
 export interface AST_TableFieldTypeAttribute {
   key: string
-  type: 'boolean' | 'string' | 'enum-value'
+  type: 'boolean' | 'string' | 'number' | 'enum-value'
   value: string | number | boolean
   _source: {
+    filename?: string
     _all: AST_Token_Source
     key: Token_Source
     type: Token_Source
@@ -229,7 +236,11 @@ export interface AST_TableFieldTypeAttribute {
   }
 }
 
-function parse_table_field_type_attribute(tokenizer: Tokenizer, latest_token: Token): AST_TableFieldTypeAttribute {
+export interface ParseTableFieldTypeAttributeConfiguration {
+  filename?: string
+}
+
+function parse_table_field_type_attribute(tokenizer: Tokenizer, latest_token: Token, config?: ParseTableFieldTypeAttributeConfiguration): AST_TableFieldTypeAttribute {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -244,16 +255,25 @@ function parse_table_field_type_attribute(tokenizer: Tokenizer, latest_token: To
   let source_value: Token_Source = { col: 0, line: 0 };
 
   let key: string = '';
-  let type: 'boolean' | 'string' | 'enum-value' = 'boolean';
+  let type: 'boolean' | 'string' | 'number' | 'enum-value' = 'boolean';
   let value: string | number | boolean = '';
 
   while (l = tokenizer.peek()) {
-    if (l.type === 'single_quoted_string' || l.type === 'double_quoted_string' || l.type === 'number') {
+    if (l.type === 'single_quoted_string' || l.type === 'double_quoted_string') {
       if (!key) {
         throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
       }
       type = 'string';
       value = l.value;
+      tokenizer.next();
+      break;
+    }
+    if (l.type === 'number') {
+      if (!key) {
+        throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
+      }
+      type = 'number';
+      value = +l.value;
       tokenizer.next();
       break;
     }
@@ -286,6 +306,7 @@ function parse_table_field_type_attribute(tokenizer: Tokenizer, latest_token: To
     type,
     value,
     _source: {
+      filename: config?.filename,
       _all,
       key: source_key,
       type: source_type,

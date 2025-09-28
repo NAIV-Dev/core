@@ -1,0 +1,5 @@
+
+
+table User2 {
+  id bigint pk inc notnull default=2
+}

@@ -1,0 +1,74 @@
+table Customer {
+  id bigint pk notnull inc
+  name varchar(255) notnull
+  phone varchar(15)
+  address text
+}
+
+table Employee {
+  id bigint pk notnull inc
+  name varchar(255) notnull
+  role enum.EmployeeRole notnull
+  phone varchar(15)
+}
+
+enum EmployeeRole {
+  Manager
+  Staff
+  Cashier
+  Delivery
+}
+
+table Service {
+  id bigint pk notnull inc
+  name varchar(255) notnull
+  description text
+  price decimal(10, 2) notnull
+}
+
+table Order {
+  id bigint pk notnull inc
+  id_customer Customer.id notnull
+  id_employee Employee.id notnull
+  order_date timestamptz notnull
+  status enum.OrderStatus notnull default=Pending
+}
+
+enum OrderStatus {
+  Pending
+  InProgress
+  Completed
+  Cancelled
+}
+
+table OrderItem {
+  id bigint pk notnull inc
+  id_order Order.id notnull
+  id_service Service.id notnull
+  quantity int notnull
+  total_price decimal(10, 2) notnull
+}
+
+table Payment {
+  id bigint pk notnull inc
+  id_order Order.id notnull
+  payment_date timestamptz notnull
+  amount decimal(10, 2) notnull
+  method enum.PaymentMethod notnull
+}
+
+enum PaymentMethod {
+  Cash
+  CreditCard
+  DebitCard
+  BankTransfer
+  MobilePayment
+}
+
+table FinancialReport {
+  id bigint pk notnull inc
+  report_date date notnull
+  revenue decimal(10, 2) notnull
+  expenses decimal(10, 2) notnull
+  profit decimal(10, 2) notnull
+}

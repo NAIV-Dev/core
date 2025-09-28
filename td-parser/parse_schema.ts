@@ -8,6 +8,7 @@ export interface AST_Schema {
   name: string
   items: AST_SchemaItem[]
   _source: {
+    filename?: string
     _all: AST_Token_Source
     name: Token_Source
     items: Token_Source
@@ -54,6 +55,7 @@ export function parse_schema(tokenizer: Tokenizer, latest_token: Token, config?:
     name,
     items,
     _source: {
+      filename: config?.parse_schema_data_config?.parse_schema_item_config?.filename,
       _all,
       name: source_name,
       items: source_items

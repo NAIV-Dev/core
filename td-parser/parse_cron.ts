@@ -7,6 +7,7 @@ export interface AST_Cron {
   title: string
   description: string
   _source: {
+    filename?: string
     _all: AST_Token_Source
     time: Token_Source
     title: Token_Source
@@ -14,7 +15,11 @@ export interface AST_Cron {
   }
 }
 
-export function parse_cron(tokenizer: Tokenizer, latest_token: Token): AST_Cron {
+export interface ParseCronConfiguration {
+  filename?: string
+}
+
+export function parse_cron(tokenizer: Tokenizer, latest_token: Token, config?: ParseCronConfiguration): AST_Cron {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -97,6 +102,7 @@ export function parse_cron(tokenizer: Tokenizer, latest_token: Token): AST_Cron 
     title: title.trim(),
     description: description.trim(),
     _source: {
+      filename: config?.filename,
       _all,
       time: source_time,
       title: source_title,

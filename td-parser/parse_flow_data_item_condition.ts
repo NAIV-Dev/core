@@ -8,13 +8,18 @@ export interface AST_FlowItemCondition {
   yes?: AST_FlowItem[]
   no?: AST_FlowItem[]
   _source: {
+    filename?: string
     _all: AST_Token_Source
     yes?: Token_Source
     no?: Token_Source
   }
 }
 
-export function parse_flow_data_item_condition(tokenizer: Tokenizer, latest_token: Token): AST_FlowItemCondition {
+export interface ParseFlowDataItemConditionConfiguration {
+  filename?: string
+}
+
+export function parse_flow_data_item_condition(tokenizer: Tokenizer, latest_token: Token, config?: ParseFlowDataItemConditionConfiguration): AST_FlowItemCondition {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -66,6 +71,7 @@ export function parse_flow_data_item_condition(tokenizer: Tokenizer, latest_toke
     yes,
     no,
     _source: {
+      filename: config?.filename,
       _all,
       yes: source_yes,
       no: source_no,

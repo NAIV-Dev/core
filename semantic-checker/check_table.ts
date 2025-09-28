@@ -13,7 +13,7 @@ export function check_table(item: AST_Table, ast_result: AST_Result, result: NVR
   const name: string = item.name;
   for (const _table of ast_result.list_table) {
     if (_table.name == name) {
-      throw new Error(`line ${item._source.name.line} col ${item._source.name.col}: Duplicate table name "${name}" declaration on line ${_table._source.name.line} col ${_table._source.name.col}`);
+      throw new Error(`file '${item._source.filename}' line ${item._source.name.line} col ${item._source.name.col}: Duplicate table name "${name}" declaration on file '${_table._source.filename}' line ${_table._source.name.line} col ${_table._source.name.col}`);
     }
   }
 

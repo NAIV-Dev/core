@@ -1,6 +1,6 @@
 import { Token } from "moo";
 import { Tokenizer } from "./create-tokenizer";
-import { AST_APIData, parse_api_data } from "./parse_api_data";
+import { AST_APIData, parse_api_data, ParseAPIDataConfiguration } from "./parse_api_data";
 import { AST_Token_Source, Token_Source } from "./parser-utility";
 
 export interface AST_API {
@@ -8,6 +8,7 @@ export interface AST_API {
   url_path: string
   data: AST_APIData
   _source: {
+    filename?: string
     _all: AST_Token_Source
     method: Token_Source
     url_path: Token_Source
@@ -15,7 +16,11 @@ export interface AST_API {
   }
 }
 
-export function parse_api(tokenizer: Tokenizer, latest_token: Token): AST_API {
+export interface ParseAPIConfiguration {
+  parse_api_data_config?: ParseAPIDataConfiguration
+}
+
+export function parse_api(tokenizer: Tokenizer, latest_token: Token, config?: ParseAPIConfiguration): AST_API {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -42,7 +47,7 @@ export function parse_api(tokenizer: Tokenizer, latest_token: Token): AST_API {
     throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
   }
 
-  const url_path = parse_api_url_path(tokenizer, l);
+  const url_path = parse_api_url_path(tokenizer, l, { filename: config?.parse_api_data_config?.filename });
   tokenizer.skipWhitespacesNewlines();
 
   l = tokenizer.peek();
@@ -50,7 +55,7 @@ export function parse_api(tokenizer: Tokenizer, latest_token: Token): AST_API {
     throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
   }
 
-  const data: AST_APIData = parse_api_data(tokenizer, l);
+  const data: AST_APIData = parse_api_data(tokenizer, l, config?.parse_api_data_config);
 
   l = tokenizer.peek();
   _all.to_line = l?.line ?? 0;
@@ -61,6 +66,7 @@ export function parse_api(tokenizer: Tokenizer, latest_token: Token): AST_API {
     url_path,
     data,
     _source: {
+      filename: config?.parse_api_data_config?.filename,
       _all,
       method: source_method,
       url_path: source_url_path,
@@ -69,7 +75,11 @@ export function parse_api(tokenizer: Tokenizer, latest_token: Token): AST_API {
   };
 }
 
-export function parse_api_url_path(tokenizer: Tokenizer, latest_token: Token): string {
+export interface ParseAPIURLPathConfiguration {
+  filename?: string
+}
+
+export function parse_api_url_path(tokenizer: Tokenizer, latest_token: Token, config?: ParseAPIURLPathConfiguration): string {
   let l: Token | undefined = latest_token;
 
   let url_path: string = '';

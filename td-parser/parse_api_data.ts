@@ -14,6 +14,7 @@ export interface AST_APIData {
   body?: AST_SchemaItem[]
   return_type?: AST_APIReturnType
   _source: {
+    filename?: string
     _all: AST_Token_Source
     alias?: Token_Source
     descriptions: Token_Source
@@ -25,7 +26,11 @@ export interface AST_APIData {
   }
 }
 
-export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): AST_APIData {
+export interface ParseAPIDataConfiguration {
+  filename?: string
+}
+
+export function parse_api_data(tokenizer: Tokenizer, latest_token: Token, config?: ParseAPIDataConfiguration): AST_APIData {
   let l: Token | undefined = latest_token;
 
   const _all: AST_Token_Source = {
@@ -115,7 +120,8 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): AST_A
           }
           const temp_res = parse_schema_data(tokenizer, l, {
             parse_schema_item_config: {
-              error_on_inline_schema: true
+              error_on_inline_schema: true,
+              filename: config?.filename
             }
           });
           switch (l.value) {
@@ -131,12 +137,12 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): AST_A
           if (l?.type !== 'lbrack') {
             throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
           }
-          body = parse_schema_data(tokenizer, l);
+          body = parse_schema_data(tokenizer, l, { parse_schema_item_config: { filename: config?.filename } });
           continue;
         case 'return':
           tokenizer.next();
           tokenizer.skipNewLine();
-          return_type = parse_api_data_return_type(tokenizer, l);
+          return_type = parse_api_data_return_type(tokenizer, l, { filename: config?.filename });
           continue;
         default:
           throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
@@ -159,6 +165,7 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token): AST_A
     body,
     return_type,
     _source: {
+      filename: config?.filename,
       _all,
       alias: source_alias,
       descriptions: source_descriptions,
