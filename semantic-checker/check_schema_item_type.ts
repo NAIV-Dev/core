@@ -19,11 +19,11 @@ export function check_schema_item_type_normal(schema_item_type: AST_SchemaItemTy
     case 'enum':
       const enum_name = schema_item_type.subtype_native;
       if (!enum_name) {
-        throw new Error(`file '${schema_item._source.filename}' line ${schema_item._source.key.line} col ${schema_item._source.key.col}: enum name on schema item key "${schema_item.key}" is not defined`);
+        throw new Error(`file '${schema_item_type._source.filename}' line ${schema_item_type._source.type.line} col ${schema_item_type._source.type.col}: enum name on schema item key "${schema_item.key}" is not defined`);
       }
       const actual_enum = result.list_enum.find(e => e.name == enum_name);
       if (!actual_enum) {
-        throw new Error(`file '${schema_item._source.filename}' line ${schema_item._source.key.line} col ${schema_item._source.key.col}: enum '${enum_name}' on schema item key "${schema_item.key}" is not defined`);
+        throw new Error(`file '${schema_item_type._source.filename}' line ${schema_item_type._source.type.line} col ${schema_item_type._source.type.col}: enum '${enum_name}' on schema item key "${schema_item.key}" is not defined`);
       }
       return {
         type: 'enum',
@@ -35,11 +35,11 @@ export function check_schema_item_type_normal(schema_item_type: AST_SchemaItemTy
     case 'table':
       const table_name = schema_item_type.subtype_native;
       if (!table_name) {
-        throw new Error(`file '${schema_item._source.filename}' line ${schema_item._source.key.line} col ${schema_item._source.key.col}: table name on schema item key "${schema_item.key}" is not defined`);
+        throw new Error(`file '${schema_item_type._source.filename}' line ${schema_item_type._source.type.line} col ${schema_item_type._source.type.col}: table name on schema item key "${schema_item.key}" is not defined`);
       }
       const actual_table = result.list_table.find(e => e.name == table_name);
       if (!actual_table) {
-        throw new Error(`file '${schema_item._source.filename}' line ${schema_item._source.key.line} col ${schema_item._source.key.col}: table '${table_name}' on schema item key "${schema_item.key}" is not defined`);
+        throw new Error(`file '${schema_item_type._source.filename}' line ${schema_item_type._source.type.line} col ${schema_item_type._source.type.col}: table '${table_name}' on schema item key "${schema_item.key}" is not defined`);
       }
       return {
         type: 'table',
@@ -51,13 +51,13 @@ export function check_schema_item_type_normal(schema_item_type: AST_SchemaItemTy
     case 'schema':
       const schema_name = schema_item_type.subtype_native;
       if (!schema_name) {
-        throw new Error(`file '${schema_item._source.filename}' line ${schema_item._source.key.line} col ${schema_item._source.key.col}: schema name on schema item key "${schema_item.key}" is not defined`);
+        throw new Error(`file '${schema_item_type._source.filename}' line ${schema_item_type._source.type.line} col ${schema_item_type._source.type.col}: schema name on schema item key "${schema_item.key}" is not defined`);
       }
       const actual_schema1 = result.list_schema.find(e => e.name == schema_name);
       if (!actual_schema1) {
         const actual_schema2 = ast_result.list_schema.find(e => e.name == schema_name);
         if (!actual_schema2) {
-          throw new Error(`file '${schema_item._source.filename}' line ${schema_item._source.key.line} col ${schema_item._source.key.col}: schema '${schema_name}' on schema item key "${schema_item.key}" is not defined`);
+          throw new Error(`file '${schema_item_type._source.filename}' line ${schema_item_type._source.type.line} col ${schema_item_type._source.type.col}: schema '${schema_name}' on schema item key "${schema_item.key}" is not defined`);
         }
       }
       return {
@@ -70,7 +70,7 @@ export function check_schema_item_type_normal(schema_item_type: AST_SchemaItemTy
     default:
       const native_type = schema_item_type.type_native;
       if (!native_type) {
-        throw new Error(`file '${schema_item._source.filename}' line ${schema_item._source.key.line} col ${schema_item._source.key.col}: native type on schema item key "${schema_item.key}" is not defined`);
+        throw new Error(`file '${schema_item_type._source.filename}' line ${schema_item_type._source.type.line} col ${schema_item_type._source.type.col}: native type on schema item key "${schema_item.key}" is not defined`);
       }
       switch (native_type) {
         case 'number':
@@ -78,7 +78,7 @@ export function check_schema_item_type_normal(schema_item_type: AST_SchemaItemTy
         case 'boolean':
           break;
         default:
-          throw new Error(`file '${schema_item._source.filename}' line ${schema_item._source.key.line} col ${schema_item._source.key.col}: native type '${native_type}' on schema item key "${schema_item.key}" is not supported, expected native type: string|number|boolean`);
+          throw new Error(`file '${schema_item_type._source.filename}' line ${schema_item_type._source.type.line} col ${schema_item_type._source.type.col}: native type '${native_type}' on schema item key "${schema_item.key}" is not supported, expected native type: string|number|boolean`);
       }
       return {
         type: 'native',
