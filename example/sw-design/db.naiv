@@ -1,6 +1,7 @@
 table User {
   id bigint pk notnull inc
   name varchar(200) notnull
+  description text
   email varchar(255) notnull unique
   password varchar(255) notnull
   role enum.UserRole notnull default=Student
@@ -17,6 +18,7 @@ table Course {
   id_instructor User.id notnull
   title varchar(255) notnull
   description text notnull
+  id_user2 User2.id
   language enum.CourseLanguage notnull default=English
 }
 
@@ -60,7 +62,7 @@ table Quiz {
 table Question {
   id bigint pk notnull inc
   id_quiz Quiz.id notnull
-  question_text text notnull
+  question_text2 text notnull
   type enum.QuestionType notnull
 }
 

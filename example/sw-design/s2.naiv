@@ -1,0 +1,5 @@
+schema AuthResponse {
+  token string required
+  net enum.UserRole
+  data table.User required
+}

@@ -1,5 +1,3 @@
-
-
 table Education {
   id bigint pk notnull inc
   label varchar(200) notnull

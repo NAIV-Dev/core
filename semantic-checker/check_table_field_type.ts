@@ -113,6 +113,12 @@ export function check_table_field_type(field: AST_TableField, item: AST_Table, a
 
       kind = 'relation';
 
+      // search on current table
+      if (item.name == field.type.type) {
+        subtype = field.type.subtype;
+        break;
+      }
+
       // search on processed table
       const ref_table = result.list_table.find(t => t.name == type);
       if (ref_table) {

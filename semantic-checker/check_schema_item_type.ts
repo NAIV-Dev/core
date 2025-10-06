@@ -53,8 +53,12 @@ export function check_schema_item_type_normal(schema_item_type: AST_SchemaItemTy
       if (!schema_name) {
         throw new Error(`file '${schema_item_type._source.filename}' line ${schema_item_type._source.type.line} col ${schema_item_type._source.type.col}: schema name on schema item key "${schema_item.key}" is not defined`);
       }
+
+      // search on processed schema
       const actual_schema1 = result.list_schema.find(e => e.name == schema_name);
       if (!actual_schema1) {
+
+        // search on unprocessed schema
         const actual_schema2 = ast_result.list_schema.find(e => e.name == schema_name);
         if (!actual_schema2) {
           throw new Error(`file '${schema_item_type._source.filename}' line ${schema_item_type._source.type.line} col ${schema_item_type._source.type.col}: schema '${schema_name}' on schema item key "${schema_item.key}" is not defined`);

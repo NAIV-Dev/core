@@ -124,7 +124,7 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token, config
               filename: config?.filename
             }
           });
-          switch (l.value) {
+          switch (hqp_key) {
             case 'headers': headers = temp_res; break;
             case 'query': query = temp_res; break;
             case 'path': path = temp_res; break;

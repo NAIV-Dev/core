@@ -1,0 +1,70 @@
+api get /doctor-specialties {
+  return array string required
+}
+
+api get /article {
+  query {
+    limit number
+    offset number
+  }
+  return string required
+}
+
+api post /auth/login {
+  description login into users space
+  description test data
+  body {
+    email string required
+    password string required
+  }
+  return schema.AuthResponse required
+}
+
+api post /create-posting {
+  body {
+    title string required
+    description string
+    list_content array {
+      key string required
+      value string required
+      content string required
+    } required
+  }
+  return boolean required
+}
+
+api post /chat/global {
+  description stream chat
+  headers {
+    authorization string required
+    x-auth string
+    content-type string
+    accept string required
+  }
+  return stream of string required
+}
+
+api get /user {
+  headers {
+    authorization string required
+  }
+  return array table.User required
+}
+
+api delete /user/:id {
+  path {
+    id number required
+  }
+  return boolean required
+}
+
+api put /user/:id/update {
+  path {
+    id number required
+  }
+  body {
+    name string required
+    type enum.UserRole
+  }
+  return table.User required
+}

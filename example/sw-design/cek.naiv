@@ -2,4 +2,5 @@
 
 table User2 {
   id bigint pk inc notnull default=2
+  id_user User.id notnull
 }

@@ -5,7 +5,7 @@ schema ProductPayload {
     tes array number required
     testes {
       label string required
-      cases array number required
+      cases array array number required
     }
     total number
     status_ok boolean required
@@ -16,4 +16,5 @@ schema XYZ {
   id number required
   fullname string
   cek schema.ProductPayload required
+  question array table.Question required
 }
