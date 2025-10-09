@@ -108,9 +108,9 @@ export function parse_api_data(tokenizer: Tokenizer, latest_token: Token, config
         case 'path':
           const hqp_key = l.value as ('headers' | 'query' | 'path');
           switch (l.value) {
-            case 'headers': if (headers) throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
-            case 'query': if (query) throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
-            case 'path': if (path) throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`);
+            case 'headers': if (headers) throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`); break;
+            case 'query': if (query) throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`); break;
+            case 'path': if (path) throw new Error(`${l?.line},${l?.col}: Unexpected token ${l?.type} with value: "${l?.value}"`); break;
           }
           tokenizer.next();
           tokenizer.skipWhitespacesNewlines();

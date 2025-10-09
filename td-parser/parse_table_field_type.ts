@@ -225,7 +225,7 @@ function parse_table_field_type_subtype(tokenizer: Tokenizer, latest_token: Toke
 
 export interface AST_TableFieldTypeAttribute {
   key: string
-  type: 'boolean' | 'string' | 'number' | 'enum-value'
+  type: 'boolean' | 'string' | 'number' | 'string-literal' | 'string-literal'
   value: string | number | boolean
   _source: {
     filename?: string
@@ -255,7 +255,7 @@ function parse_table_field_type_attribute(tokenizer: Tokenizer, latest_token: To
   let source_value: Token_Source = { col: 0, line: 0 };
 
   let key: string = '';
-  let type: 'boolean' | 'string' | 'number' | 'enum-value' = 'boolean';
+  let type: 'boolean' | 'string' | 'number' | 'string-literal' | 'string-literal' = 'boolean';
   let value: string | number | boolean = '';
 
   while (l = tokenizer.peek()) {
@@ -279,9 +279,16 @@ function parse_table_field_type_attribute(tokenizer: Tokenizer, latest_token: To
     }
     if (l.type === 'variable') {
       if (key) {
-        type = 'enum-value';
+        type = 'string-literal';
         value = l.value;
         tokenizer.next();
+        while (l = tokenizer.peek()) {
+          if (l?.type === 'whitespace' || l?.type === 'newline') {
+            break;
+          }
+          value = `${value}${l?.value}`;
+          tokenizer.next();
+        }
         break;
       }
       key = l.value;
