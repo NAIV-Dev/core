@@ -84,6 +84,14 @@ export function check_table_field_type(field: AST_TableField, item: AST_Table, a
     case 'txid_snapshot':
     case 'uuid':
     case 'xml':
+
+    // this types exists?
+    case 'abstime':
+    case 'datetime':
+    case 'interval':
+    case 'reltime':
+    case 'timespan':
+
       break;
     case 'bit':
     case 'varbit':
@@ -91,6 +99,7 @@ export function check_table_field_type(field: AST_TableField, item: AST_Table, a
     case 'varchar':
     case 'time':
     case 'timestamp':
+    case 'tinyint':
       // one parameter or none
       param1 = field.type.param1;
       break;

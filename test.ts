@@ -6,6 +6,7 @@ const code = `
 table training {
   id bigint pk inc notnull
   id_training training.id
+  z tinyint
   created_at timestamp notnull default=NOW()
 }
 
