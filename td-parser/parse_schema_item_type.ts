@@ -61,7 +61,9 @@ export function parse_schema_item_type_normal(tokenizer: Tokenizer, latest_token
         tokenizer.next();
         break;
       }
-      continue;
+      if (l.value === 'array') {
+        continue;
+      }
     }
     if (l.type === 'dot') {
       if (!type) {

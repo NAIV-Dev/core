@@ -31,7 +31,8 @@ export function top_down_parser(code: string, filename?: string): AST_Result {
     list_cron: [],
     list_trigger: [],
   };
-  let tokenizer: Tokenizer = new Tokenizer(code);
+  const comments_free_code = code.split('\n').map(line => line.replace(/^[\s\t]*\/\/.*$/, '')).join('\n');
+  let tokenizer: Tokenizer = new Tokenizer(comments_free_code);
 
   let l: Token | undefined;
   while (l = tokenizer.next()) {

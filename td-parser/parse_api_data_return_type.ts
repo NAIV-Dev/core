@@ -47,6 +47,7 @@ export function parse_api_data_return_type(tokenizer: Tokenizer, latest_token: T
       break;
     }
     if (l.type === 'variable') {
+      // skip if already has return type
       if (type) {
         throw new Error(`${l.line},${l.col}: Unexpected token ${l.type} with value: "${l.value}"`);
       }
